@@ -1,0 +1,8 @@
+# gitleaks configuration: default rules, plus an allowlist for the SHA-256 hashes of the embedding model files
+# (memory/embedmodel.py pins them; they are checksums, not secrets).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "pinned checksums of the embedding model"
+paths = ['''src/assistant/memory/embedmodel\.py''']

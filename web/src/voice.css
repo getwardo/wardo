@@ -1,0 +1,28 @@
+:root {
+  --bg: #0b0f14; --fg: #e8eef5; --muted: #8a97a6; --accent: #4fc3f7; --live: #ff5a5f; --card: #151b23;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.4 -apple-system, system-ui, sans-serif; }
+main { max-width: 34rem; margin: 0 auto; padding: max(2rem, env(safe-area-inset-top)) 16px 2rem;
+       display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+h1 { font-weight: 600; letter-spacing: .3em; text-transform: uppercase; font-size: 1rem; color: var(--muted); margin: 0 0 1.5rem; }
+#state { font-size: 1.25rem; margin: 0 0 1.5rem; min-height: 1.75rem; text-align: center; }
+#btn { position: relative; width: 11rem; height: 11rem; border-radius: 50%; border: 0; cursor: pointer;
+       background: radial-gradient(circle at 50% 40%, #1d2a38, #0f161e); color: var(--fg);
+       box-shadow: 0 0 0 2px var(--accent) inset, 0 0 40px rgba(79,195,247,.25); font: inherit; font-size: 1.2rem;
+       -webkit-tap-highlight-color: transparent; }
+#btn:disabled { opacity: .6; }
+#btn.live { box-shadow: 0 0 0 2px var(--live) inset, 0 0 40px rgba(255,90,95,.3); }
+#ring { position: absolute; inset: -10px; border-radius: 50%; border: 2px solid var(--accent); opacity: 0;
+        pointer-events: none; }
+#btn.speaking #ring { animation: pulse 1.2s ease-out infinite; }
+#btn.listening #ring { border-color: var(--live); animation: pulse 1.8s ease-out infinite; }
+@keyframes pulse { from { transform: scale(.95); opacity: .8; } to { transform: scale(1.25); opacity: 0; } }
+#time { color: var(--muted); margin: 1.25rem 0 0; min-height: 1.4rem; font-variant-numeric: tabular-nums; }
+#msg { color: #ffb74d; text-align: center; min-height: 1.4rem; margin: .5rem 0; }
+#log { list-style: none; padding: 0; margin: 1rem 0 0; width: 100%; display: flex; flex-direction: column; gap: .5rem; }
+#log li { background: var(--card); padding: .6rem .8rem; border-radius: .8rem; max-width: 90%; overflow-wrap: anywhere; }
+#log li.user { align-self: flex-end; background: #1e3346; }
+#log li.sep { align-self: center; background: none; color: var(--muted); font-size: .8rem; padding: .2rem; }
+#log li.tool { align-self: center; background: none; color: var(--muted); font-size: .9rem; font-style: italic; }

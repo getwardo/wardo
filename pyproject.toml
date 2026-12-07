@@ -1,0 +1,72 @@
+# Package `assistant` (code in src/assistant), command `wardo`. The Docker image runs it from PYTHONPATH=/srv/src.
+# Dependencies live in requirements.in (Renovate); requirements.txt (lock file with hashes) is generated from it by
+# pip-compile: see its header.
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wardo"
+version = "0.1.0"
+description = "Self-hosted AI assistant that knows your email, calendar, documents and bank, and talks to you"
+license = "AGPL-3.0-only"
+requires-python = ">=3.14,<3.15"
+dynamic = ["dependencies"]
+
+[project.scripts]
+wardo = "assistant.__main__:main"
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.in"] }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+assistant = ["static/*", "db/migrations/*.sql", "llm/prompts/*.md"]
+
+# --- tooling (versions pinned in requirements-dev.txt; same in CI and in scripts/check.sh) ---
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = [
+    "E731",    # named lambda (small local helpers, e.g. day = lambda s: ...): readable, harmless
+]
+
+[tool.ruff.lint.pycodestyle]
+# Some lines are 121 to 140 characters long (mostly displayed texts or prompts). The formatter and isort aim at
+# 120; only lines beyond 140 are refused.
+max-line-length = 140
+
+[tool.ruff.lint.isort]
+known-first-party = ["assistant"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+# integration tests on a throwaway Postgres (TEST_DATABASE_URL; skipped without it): scripts/check.sh runs them
+markers = ["db: integration test with a throwaway Postgres database (TEST_DATABASE_URL)"]
+
+[tool.mypy]
+python_version = "3.14"
+mypy_path = "src"
+packages = ["assistant"]
+# Not strict: not all code is annotated, but the bodies of unannotated functions are checked (check_untyped_defs:
+# names of the repositories' parameters, calls to annotated functions). strict_optional = false: the code reads
+# Postgres rows with c.execute(...).fetchone()["x"] (row always present by construction); otherwise ~150 "None is
+# not indexable" warnings would hide the real errors.
+check_untyped_defs = true
+strict_optional = false
+# empty containers without annotation (x = [] then filled): everywhere in the code, no value here
+disable_error_code = ["var-annotated"]
+ignore_missing_imports = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+cache_dir = "/tmp/mypy-cache"

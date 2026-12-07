@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0f14">
+<title>Voice</title>
+<link rel="stylesheet" href="./src/voice.css">
+</head>
+<body>
+<main>
+  <h1>Voice</h1>
+  <p id="state" aria-live="polite">Tap to talk</p>
+  <button id="btn" type="button" aria-label="Talk to the assistant"><span id="ring"></span><span id="label">Talk</span></button>
+  <p id="time"></p>
+  <p id="msg" role="status"></p>
+  <ol id="log" aria-label="Subtitles"></ol>
+</main>
+<audio id="out" autoplay playsinline></audio>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

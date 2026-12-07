@@ -1,0 +1,21 @@
+name: Feature request
+description: An idea to make Wardo more useful
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What do you want to get done, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How could Wardo help? Keep in mind its rule: reading is free, acting needs the user's approval.
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you like to build it?
+      options: ["Yes", "Maybe, with some guidance", "No"]

@@ -1,0 +1,22 @@
+# Direct dependencies (pinned versions, Renovate updates them).
+# requirements.txt (every dependency, with hashes) is generated from it: see its header.
+anthropic==2.14.0
+pydantic==2.14.4
+httpx==0.29.0
+psycopg[binary]==3.3.9
+psycopg-pool==3.3.3
+tzdata==2026.6
+# HTTP server (/ask, /voix, /banque/retour)
+fastapi==0.165.0
+uvicorn==0.54.0
+# document memory (RAG)
+fastembed==0.9.1
+onnxruntime==1.32.0
+numpy==2.5.5
+pypdf==7.2.0
+python-docx==1.2.0
+pillow==13.0.0
+openpyxl==3.1.5
+# bank (Enable Banking): RS256-signed JWT
+pyjwt==2.15.1
+cryptography==50.0.2

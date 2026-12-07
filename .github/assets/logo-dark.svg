@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 100" width="380" height="100" role="img" aria-label="Wardo">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#5B5BF6"/><stop offset="1" stop-color="#19C3A0"/></linearGradient></defs>
+<rect x="0" y="0" width="100" height="100" rx="24" fill="url(#g)"/>
+<polyline points="22,34 34,70 50,44 66,70 78,34" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="50" cy="24" r="5.5" fill="#fff"/>
+<g transform="translate(126,10)"><g fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<polyline points="0,30 9,70 20,44 31,70 40,30"/>
+<circle cx="72" cy="50" r="19"/><line x1="91" y1="31" x2="91" y2="70"/>
+<path d="M108 70 V48 Q108 31 126 31"/>
+<circle cx="156" cy="50" r="19"/><line x1="175" y1="8" x2="175" y2="70"/>
+<circle cx="208" cy="50" r="19"/></g></g>
+</svg>

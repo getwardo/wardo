@@ -1,0 +1,31 @@
+# Same checks as scripts/check.sh (image build with hashed dependencies, ruff, mypy, tests on a throwaway Postgres,
+# pip-audit), plus a secret scan of the tree.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/check.sh
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: >-
+          docker run --rm --network none -v "$PWD:/scan:ro"
+          zricethezav/gitleaks:v8.21.2 dir /scan --no-banner --redact --config /scan/.gitleaks.toml

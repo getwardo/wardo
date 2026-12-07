@@ -1,0 +1,61 @@
+# Standalone install: the assistant and its Postgres (pgvector). See docs/INSTALL.md.
+#   cp .env.example .env   # then fill it in
+#   docker compose up -d --build
+# Nothing listens publicly: the HTTP entry points (Siri, voice page, bank return) are published on 127.0.0.1 only;
+# expose them to your devices through Tailscale (docs/INSTALL.md), never on 0.0.0.0.
+name: wardo
+
+x-hardening: &hardening
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  postgres:
+    # Postgres 18 + pgvector, pinned by digest (Renovate updates it)
+    image: pgvector/pgvector:pg18-trixie@sha256:ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa
+    <<: *hardening
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      # read by deploy/postgres-init.sh at the first start: role and database of the assistant, pgvector
+      ASSISTANT_DB_NAME: ${ASSISTANT_DB_NAME:-assistant}
+      ASSISTANT_DB_USER: ${ASSISTANT_DB_USER:-assistant}
+      ASSISTANT_DB_PASSWORD: ${ASSISTANT_DB_PASSWORD:?set ASSISTANT_DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./deploy/postgres-init.sh:/docker-entrypoint-initdb.d/10-assistant.sh:ro
+    healthcheck:
+      # over TCP: during the first initialisation, the temporary server only listens on the local socket, so the
+      # assistant waits until deploy/postgres-init.sh has created its role and database
+      test: ["CMD-SHELL", "pg_isready -q -h 127.0.0.1 -U postgres"]
+      interval: 10s
+      start_period: 60s
+      start_interval: 2s
+      retries: 5
+    mem_limit: 1g
+
+  assistant:
+    build: .
+    image: wardo:local
+    <<: *hardening
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+    env_file: [.env]
+    environment:
+      ASSISTANT_DB_HOST: postgres
+      POSTGRES_PASSWORD: ""  # the superuser password stays with Postgres: the assistant only uses its own role
+    volumes:
+      # attachments, Google token, bank key: back this volume up (docs/INSTALL.md)
+      - data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8766:8766"
+    # local embedding model (~300 MB) + PDF extraction
+    mem_limit: 1536m
+
+volumes:
+  pgdata:
+  data:

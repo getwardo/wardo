@@ -1,0 +1,67 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "docker:pinDigests", "helpers:pinGitHubActionDigests"],
+  "dependencyDashboard": true,
+  "minimumReleaseAge": "3 days",
+  "constraints": { "python": "==3.14.*" },
+  "pip_requirements": { "managerFilePatterns": ["/(^|/)requirements-dev\\.txt$/"] },
+  "pip-compile": { "managerFilePatterns": ["/(^|/)requirements\\.txt$/"] },
+  "packageRules": [
+    {
+      "description": "Python version constraints follow the image by hand (onnxruntime must have wheels first)",
+      "matchManagers": ["renovate-config", "pep621"],
+      "matchDepTypes": ["tool-constraint", "requires-python"],
+      "enabled": false
+    },
+    {
+      "description": "Digests, pins and patches of images and actions: merged when CI passes",
+      "matchManagers": ["dockerfile", "docker-compose", "github-actions", "custom.regex"],
+      "matchUpdateTypes": ["patch", "digest", "pin", "pinDigest"],
+      "automerge": true
+    },
+    {
+      "description": "Python dependencies (they read email, calendar and bank data): one grouped pull request a week, reviewed by hand",
+      "matchManagers": ["pip-compile", "pip_requirements"],
+      "groupName": "python dependencies",
+      "schedule": ["before 9am on monday"],
+      "automerge": false
+    },
+    {
+      "description": "Front-end build tools: one grouped pull request a week, reviewed by hand",
+      "matchManagers": ["npm"],
+      "groupName": "front-end dependencies",
+      "schedule": ["before 9am on monday"],
+      "automerge": false
+    },
+    {
+      "description": "Python base image stays on 3.14 until onnxruntime ships cp315 wheels",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["python"],
+      "allowedVersions": "<3.15"
+    },
+    {
+      "description": "Postgres: only the digest moves (18.x fixes and pgvector); a major version needs a dump and restore",
+      "matchPackageNames": ["pgvector/pgvector"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "enabled": false
+    },
+    {
+      "description": "Node of the front-end build stage: even (LTS) versions only",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["node"],
+      "allowedVersions": "/^[0-9]*[02468]\\./"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Images pinned outside Dockerfile and compose (tests, CI)",
+      "managerFilePatterns": ["/(^|/)scripts/check\\.sh$/", "/(^|/)\\.github/workflows/.+\\.yml$/"],
+      "matchStrings": [
+        "(?<depName>pgvector/pgvector):(?<currentValue>[a-z0-9.-]+)@(?<currentDigest>sha256:[a-f0-9]{64})",
+        "(?<depName>zricethezav/gitleaks):(?<currentValue>v[0-9.]+)"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ]
+}

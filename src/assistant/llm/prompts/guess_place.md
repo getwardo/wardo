@@ -1,0 +1,1 @@
+From the merchant names of card payments made in a foreign currency on the same day, guess the country (and the city if it appears) where the payer was. An online site or a subscription says nothing about the place: when in doubt, sure=false. {guard}
