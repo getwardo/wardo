@@ -1,5 +1,5 @@
 # Same checks as scripts/check.sh (image build with hashed dependencies, ruff, mypy, tests on a throwaway Postgres,
-# pip-audit), plus a secret scan of the tree.
+# pip-audit), on x86-64 and on ARM64 (the two architectures of the published image), plus a secret scan of the tree.
 name: ci
 on:
   push:
@@ -13,6 +13,14 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/check.sh
+  check-arm64:
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

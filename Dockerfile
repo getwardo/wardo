@@ -1,5 +1,6 @@
-# Front end (voice page, TypeScript): built in a separate stage, only web/dist reaches the final image.
-FROM node:26.14.0-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS web
+# Front end (voice page, TypeScript): built in a separate stage, on the build machine's architecture (static files,
+# the same for every image architecture); only web/dist reaches the final image.
+FROM --platform=$BUILDPLATFORM node:26.14.0-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS web
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --ignore-scripts

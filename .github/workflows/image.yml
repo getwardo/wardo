@@ -1,5 +1,5 @@
 # Image published on the GitHub Container Registry for each version tag (vX.Y.Z), after the same checks as CI,
-# with build provenance and an SBOM.
+# with build provenance and an SBOM, for linux/amd64 and linux/arm64 (ARM64 built under QEMU; CI checks it natively).
 name: image
 on:
   push:
@@ -10,12 +10,15 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: scripts/check.sh
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: arm64
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -33,7 +36,7 @@ jobs:
         with:
           context: .
           push: true
-          platforms: linux/amd64
+          platforms: linux/amd64,linux/arm64
           provenance: mode=max
           sbom: true
           tags: ${{ steps.meta.outputs.tags }}

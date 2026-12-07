@@ -77,7 +77,7 @@
 
 ## 🚀 Quick start
 
-You need a Linux server with Docker, an Anthropic API key, a Gmail account and Telegram.
+You need a Linux server (x86-64 or ARM64) with Docker, an Anthropic API key, a Gmail account and Telegram.
 
 ```bash
 git clone https://github.com/getwardo/wardo.git && cd wardo

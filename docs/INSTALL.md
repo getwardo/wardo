@@ -10,7 +10,8 @@ Count about an hour for a first install with Gmail and Telegram, then add the ot
 
 ## 1. Requirements
 
-- A Linux server with Docker Engine and the Compose plugin (`docker compose version`).
+- A Linux server (x86-64 or ARM64, such as an ARM VPS) with Docker Engine and the Compose plugin
+  (`docker compose version`).
 - An Anthropic API key (console.anthropic.com).
 - A Gmail account with 2-step verification (for the app password).
 - Telegram on your phone.

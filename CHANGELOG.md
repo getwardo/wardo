@@ -3,6 +3,10 @@
 All notable changes to Wardo. Versions follow [semantic versioning](https://semver.org); until 1.0, a minor
 version may need a step described here.
 
+## 0.1.1 (2026-12-07)
+
+- Image for ARM64 servers too (`linux/arm64`), checked natively in CI.
+
 ## 0.1.0 (2026-12-07)
 
 First public release.
