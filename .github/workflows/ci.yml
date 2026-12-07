@@ -36,4 +36,4 @@ jobs:
           persist-credentials: false
       - run: >-
           docker run --rm --network none -v "$PWD:/scan:ro"
-          zricethezav/gitleaks:v8.21.2 dir /scan --no-banner --redact --config /scan/.gitleaks.toml
+          zricethezav/gitleaks:v8.30.1 dir /scan --no-banner --redact --config /scan/.gitleaks.toml
