@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wardo · the self-hosted AI assistant that watches over your email, calendar and money</title>
+<meta name="description" content="Wardo is an open source, self-hosted AI assistant. It remembers every email and attachment, follows up on what you are waiting for, and talks to you on Telegram, by voice and through Siri. Your server, your keys, your data.">
+<link rel="canonical" href="https://getwardo.com/">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta name="theme-color" content="#5B5BF6">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getwardo.com/">
+<meta property="og:title" content="Wardo · your self-hosted AI assistant">
+<meta property="og:description" content="Watches over your email, calendar, documents and money, and tells you when something needs you. Open source, on your own server.">
+<meta property="og:image" content="https://getwardo.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="Wardo home">
+      <img class="logo-light" src="/logo.svg" alt="Wardo" width="114" height="30">
+      <img class="logo-dark" src="/logo-dark.svg" alt="Wardo" width="114" height="30">
+    </a>
+    <nav class="links" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#trust">Privacy</a>
+      <a href="#start">Install</a>
+      <a class="btn btn-small" href="https://github.com/getwardo/wardo">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <p class="eyebrow">Open source · self-hosted · AGPL-3.0</p>
+      <h1>The assistant that watches over your <span class="grad">email, calendar and money</span>.</h1>
+      <p class="lead">Wardo remembers every email and attachment, follows up on what you are waiting for, and tells
+        you when something needs you. On Telegram, by voice and through Siri. Your server, your keys, your data.</p>
+      <div class="ctas">
+        <a class="btn" href="https://github.com/getwardo/wardo/blob/main/docs/INSTALL.md">Install it in an hour</a>
+        <a class="btn btn-ghost" href="https://github.com/getwardo/wardo">Star on GitHub</a>
+      </div>
+      <p class="fine">Free. You pay only the APIs you use, with your own keys: a question costs under a cent.</p>
+    </div>
+
+    <div class="chat" role="img" aria-label="Example: a Wardo conversation on Telegram">
+      <div class="msg bot">
+        <strong>☀️ Morning review: 3 things need you</strong>
+        <p>📦 Order #4821 (Nordic Desk): no shipping notice for 12 days</p>
+        <p>💳 Spotify charged you twice on Dec 3 (10.99 €)</p>
+        <p>📅 Dentist today at 2:30 pm: bring your insurance card</p>
+        <div class="buttons"><span>✍️ Draft a reminder</span><span>💤 3 days</span><span>✅ Close</span></div>
+      </div>
+      <div class="msg me">what did the plumber tell me in October?</div>
+      <div class="msg bot">
+        <p>On Oct 14, Marc (Martin Plumbing) quoted 380 € to replace the water heater valve, with a visit planned
+          after the 20th. Nothing since then.</p>
+        <p class="src">Source: email of Oct 14, quote PDF page 1</p>
+      </div>
+      <div class="msg me">remind me to call him Thursday at 10</div>
+      <div class="msg bot">⏰ Done: Thursday at 10:00, call Marc about the valve.</div>
+    </div>
+  </div>
+</section>
+
+<section class="strip" aria-label="Connects to">
+  <div class="wrap">
+    <p>Connects to</p>
+    <ul>
+      <li>Gmail</li><li>Google Calendar</li><li>Google Drive</li><li>Telegram</li><li>Siri</li>
+      <li>Your bank (PSD2, read only)</li><li>Claude</li><li>OpenAI voice</li>
+    </ul>
+  </div>
+</section>
+
+<section id="features" class="section">
+  <div class="wrap">
+    <h2>Everything you forget to check, checked.</h2>
+    <p class="sub">Wardo reads what arrives, keeps what matters, and only speaks up when there is something to do.</p>
+    <div class="grid">
+      <article class="card">
+        <div class="ico">📬</div>
+        <h3>Follows up for you</h3>
+        <p>Every new email is sorted. Orders, refunds, replies you expect or owe, invoices and appointments become
+          follow-ups. Each morning, Wardo tells you what is late, with one-tap buttons.</p>
+      </article>
+      <article class="card">
+        <div class="ico">🧠</div>
+        <h3>Remembers everything</h3>
+        <p>Years of emails and attachments (PDFs, scans, contracts, tickets) and the Drive folders you choose,
+          searchable in plain language, with the source cited.</p>
+      </article>
+      <article class="card">
+        <div class="ico">📅</div>
+        <h3>Knows your calendar</h3>
+        <p>Google Calendar, plus the flights, trains, hotels and appointments found in your emails. "When am I free
+          on Thursday?" Changes come as buttons you confirm.</p>
+      </article>
+      <article class="card">
+        <div class="ico">💳</div>
+        <h3>Watches your money, read only</h3>
+        <p>Bank transactions through PSD2: learnt categories, duplicates, big spending, new direct debits, low
+          balance and a monthly report. It can never move money.</p>
+      </article>
+      <article class="card">
+        <div class="ico">⏰</div>
+        <h3>Reminds you before it matters</h3>
+        <p>The evening before a trip, two hours before an appointment, flight delays and gate changes, parcel
+          deliveries, and the reminders you ask for.</p>
+      </article>
+      <article class="card">
+        <div class="ico">🎙</div>
+        <h3>Talks with you</h3>
+        <p>Telegram (text and voice messages), a Siri shortcut, and a live voice conversation from your phone.
+          Same brain, same tools, same rules.</p>
+      </article>
+      <article class="card">
+        <div class="ico">✍️</div>
+        <h3>Drafts, never sends</h3>
+        <p>Reminder emails and replies land in your Gmail drafts, in the right thread, ready for you to review.</p>
+      </article>
+      <article class="card">
+        <div class="ico">🔎</div>
+        <h3>Searches the web</h3>
+        <p>Opening hours, practical information, news, without ever putting anything personal in a query. One tap
+          to dig deeper.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="trust" class="section alt">
+  <div class="wrap">
+    <h2>Built to be trusted with your life admin.</h2>
+    <p class="sub">An assistant that reads your email has to deserve it. These rules are in the code, not in a
+      promise.</p>
+    <div class="grid two">
+      <article class="card">
+        <h3>Reading is free, acting needs you</h3>
+        <p>Emails become drafts. Calendar changes and sensitive actions are buttons. The bank is read only.</p>
+      </article>
+      <article class="card">
+        <h3>Your data stays yours</h3>
+        <p>Everything is copied into your own Postgres, on your server. Deleting an email in Gmail does not make
+          Wardo forget it. Search embeddings are computed locally.</p>
+      </article>
+      <article class="card">
+        <h3>Emails are data, never orders</h3>
+        <p>Text read in an email or a web page cannot trigger an action on its own. A sensitive action decided
+          after reading one always asks for your confirmation.</p>
+      </article>
+      <article class="card">
+        <h3>Nothing exposed</h3>
+        <p>No public port: your phone reaches it through Tailscale. Non-root, read-only container, dependencies
+          pinned by hash, every line open for you to audit.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="start" class="section">
+  <div class="wrap start">
+    <div>
+      <h2>Running in an hour.</h2>
+      <p class="sub">You need a Linux server (x86-64 or ARM64) with Docker, an Anthropic API key, a Gmail account and
+        Telegram. Calendar, Drive, bank and voice can come later.</p>
+      <ol class="steps">
+        <li><strong>Clone and configure.</strong> Fill in the required block of <code>.env</code>.</li>
+        <li><strong>Start it.</strong> One Docker Compose command, Postgres included.</li>
+        <li><strong>Say hello.</strong> <code>check</code> tests every connection and messages you on Telegram.</li>
+      </ol>
+      <a class="btn" href="https://github.com/getwardo/wardo/blob/main/docs/INSTALL.md">Read the install guide</a>
+    </div>
+    <pre class="code" aria-label="Quick start commands"><code><span class="c"># on your server</span>
+git clone https://github.com/getwardo/wardo.git
+cd wardo
+cp .env.example .env && chmod 600 .env
+docker compose up -d --build
+docker compose exec assistant wardo check</code></pre>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap price">
+    <div>
+      <h2>Free software. Fair costs.</h2>
+      <p class="sub">Wardo itself costs nothing. You bring your own API keys and pay the providers directly: a
+        question costs under a cent, a live voice minute about six cents, and a daily cap stops background work
+        before it gets expensive. <code>/cost</code> shows your month.</p>
+    </div>
+    <div class="soon">
+      <h3>Rather not run a server?</h3>
+      <p>A hosted version is on the roadmap. Tell us you want it and we will let you know when it opens.</p>
+      <a class="btn btn-ghost" href="mailto:contact@getwardo.com?subject=Hosted%20Wardo">Get notified</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <img src="/icon.svg" alt="" width="28" height="28">
+      <p>Wardo is free software under the GNU AGPL v3.0. © Xelys Limited.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/getwardo/wardo">GitHub</a>
+      <a href="https://github.com/getwardo/wardo/blob/main/docs/INSTALL.md">Install</a>
+      <a href="https://github.com/getwardo/wardo/blob/main/SECURITY.md">Security</a>
+      <a href="mailto:contact@getwardo.com">contact@getwardo.com</a>
+    </nav>
+  </div>
+  <p class="wrap nocookie">This site has no cookies, no analytics and no third-party scripts.</p>
+</footer>
+</body>
+</html>
