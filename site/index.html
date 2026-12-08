@@ -3,220 +3,566 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wardo · the self-hosted AI assistant that watches over your email, calendar and money</title>
-<meta name="description" content="Wardo is an open source, self-hosted AI assistant. It remembers every email and attachment, follows up on what you are waiting for, and talks to you on Telegram, by voice and through Siri. Your server, your keys, your data.">
+<title>Wardo · your life admin on autopilot, with an AI assistant you own</title>
+<meta name="description" content="Wardo is an open source AI assistant on your own server. It reads your email, calendar, documents and bank, follows up on what you are waiting for, and tells you when something needs you.">
 <link rel="canonical" href="https://getwardo.com/">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.png">
-<meta name="theme-color" content="#5B5BF6">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://getwardo.com/">
-<meta property="og:title" content="Wardo · your self-hosted AI assistant">
-<meta property="og:description" content="Watches over your email, calendar, documents and money, and tells you when something needs you. Open source, on your own server.">
+<meta property="og:title" content="Wardo · your life admin on autopilot">
+<meta property="og:description" content="An open source AI assistant on your own server. It watches over your email, calendar, documents and money, and tells you when something needs you.">
 <meta property="og:image" content="https://getwardo.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/style.css">
+<link rel="preload" href="/fonts/funnel-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/funnel-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=9">
 </head>
 <body>
+<svg class="sprite" aria-hidden="true" focusable="false"><symbol id="i-gmail" viewBox="0 0 24 24"><path fill="currentColor" d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></symbol><symbol id="i-googlecalendar" viewBox="0 0 24 24"><path fill="currentColor" d="M18.316 5.684H24v12.632h-5.684V5.684zM5.684 24h12.632v-5.684H5.684V24zM18.316 5.684V0H1.895A1.894 1.894 0 0 0 0 1.895v16.421h5.684V5.684h12.632zm-7.207 6.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05 2.05 0 0 0-.832-.714 2.703 2.703 0 0 0-1.197-.257c-.6 0-1.094.156-1.481.467-.386.311-.65.671-.793 1.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33 0 .602.088.816.264a.86.86 0 0 1 .322.703c0 .33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407 0 .748.109 1.02.327.272.218.407.499.407.843 0 .336-.129.614-.387.832s-.565.327-.924.327c-.351 0-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505 1.082.977 1.401.472.319.984.478 1.538.477a2.84 2.84 0 0 0 1.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149 0-.429-.115-.797-.344-1.105a2.067 2.067 0 0 0-.881-.689zm2.093-1.931l.602.913L15 10.045v5.744h1.187V8.446h-.827l-2.158 1.557zM22.105 0h-3.289v5.184H24V1.895A1.894 1.894 0 0 0 22.105 0zm-3.289 23.5l4.684-4.684h-4.684V23.5zM0 22.105C0 23.152.848 24 1.895 24h3.289v-5.184H0v3.289z"/></symbol><symbol id="i-googledrive" viewBox="0 0 24 24"><path fill="currentColor" d="M12.01 1.485c-2.082 0-3.754.02-3.743.047.01.02 1.708 3.001 3.774 6.62l3.76 6.574h3.76c2.081 0 3.753-.02 3.742-.047-.005-.02-1.708-3.001-3.775-6.62l-3.76-6.574zm-4.76 1.73a789.828 789.861 0 0 0-3.63 6.319L0 15.868l1.89 3.298 1.885 3.297 3.62-6.335 3.618-6.33-1.88-3.287C8.1 4.704 7.255 3.22 7.25 3.214zm2.259 12.653-.203.348c-.114.198-.96 1.672-1.88 3.287a423.93 423.948 0 0 1-1.698 2.97c-.01.026 3.24.042 7.222.042h7.244l1.796-3.157c.992-1.734 1.85-3.23 1.906-3.323l.104-.167h-7.249z"/></symbol><symbol id="i-telegram" viewBox="0 0 24 24"><path fill="currentColor" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></symbol><symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol><symbol id="i-claude" viewBox="0 0 24 24"><path fill="currentColor" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol><symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="i-tailscale" viewBox="0 0 24 24"><path fill="currentColor" d="M24 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm-9 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm0-9a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm6-6a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 24a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm18 .5a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0-.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm9-9a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm-3 2.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 3a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM3 5.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13.5L6.3 6.5h9.2M20 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18v-4.5h4.2l1.5 2.5h4.6l1.5-2.5H20"/></g><circle cx="19.5" cy="6" r="2.6"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l7 2.6v5.6c0 4.2-2.9 7.6-7 8.8-4.1-1.2-7-4.6-7-8.8V6.1z"/></g><circle cx="12" cy="11.5" r="2.4"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M7.5 10l3 2.5-3 2.5"/></g><circle cx="15" cy="15" r="1.7"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="3.5" width="7" height="11" rx="3.5"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></g><circle cx="19.6" cy="4.6" r="1.9"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12h0M7.5 9v6M11.5 5.5v13M15.5 8.5v7"/></g><circle cx="19.5" cy="12" r="2"/></symbol><symbol id="i-puzzle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5v4M15 3.5v4M6.5 7.5h11v3.5a5.5 5.5 0 0 1-11 0zM12 16.5v4"/></g><circle cx="12" cy="11.2" r="1.7"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l4.5 4.5"/></g><circle cx="10.5" cy="10.5" r="2"/></symbol><symbol id="i-plane" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20h17M5 14.5l2.8.9 7.4-4.8a1.9 1.9 0 0 1 2.3 3L9.6 17.4 4.5 16z"/></g><circle cx="18.5" cy="5.5" r="1.9"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4.5L20 8v8.5L12 21l-8-4.5zM4 8l8 4.5L20 8M12 12.5V21"/></g><circle cx="12" cy="8.2" r="1.6"/></symbol><symbol id="i-tap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></g><circle cx="12" cy="12" r="3.2"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M4.5 7.5L12 13l5-3.6"/></g><circle cx="19.6" cy="5.6" r="2.4"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></g><circle cx="12" cy="14" r="2.3"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="10.5" rx="3"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></g><circle cx="12" cy="15.2" r="1.9"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5L12 4.5l8.5 5zM6 12.5v5M10 12.5v5M14 12.5v5M18 12.5v5M3.5 20.5h17"/></g><circle cx="12" cy="7.9" r="1.1"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v1.8M12 19.7v1.8M4.6 4.6l1.3 1.3M18.1 18.1l1.3 1.3M2.5 12h1.8M19.7 12h1.8M4.6 19.4l1.3-1.3M18.1 5.9l1.3-1.3"/></g></symbol><symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></g><circle cx="17.5" cy="5.5" r="1.5"/></symbol><symbol id="i-wmark" viewBox="0 0 100 100"><polyline points="22,34 34,70 50,44 66,70 78,34" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-wardo" viewBox="0 0 100 100"><polyline points="22,34 34,70 50,44 66,70 78,34" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="24" r="5.5" fill="currentColor"/></symbol></svg>
+<input type="checkbox" id="theme" aria-label="Switch between light and dark theme">
+<a class="skip" href="#main">Skip to content</a>
 
 <header class="nav">
   <div class="wrap nav-in">
     <a class="brand" href="/" aria-label="Wardo home">
-      <img class="logo-light" src="/logo.svg" alt="Wardo" width="114" height="30">
-      <img class="logo-dark" src="/logo-dark.svg" alt="Wardo" width="114" height="30">
+      <img class="logo-light" src="/logo.svg" alt="Wardo" width="106" height="28">
+      <img class="logo-dark" src="/logo-dark.svg" alt="Wardo" width="106" height="28">
     </a>
     <nav class="links" aria-label="Main">
+      <a href="#integrations">Integrations</a>
       <a href="#features">Features</a>
-      <a href="#trust">Privacy</a>
-      <a href="#start">Install</a>
-      <a class="btn btn-small" href="https://github.com/getwardo/wardo">GitHub</a>
+      <a href="#open">Open source</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/getwardo/wardo/blob/main/docs/INSTALL.md">Docs</a>
     </nav>
+    <div class="nav-cta">
+      <label class="theme-btn" for="theme" title="Switch theme"><svg class="to-dark" aria-hidden="true"><use href="#i-moon"/></svg><svg class="to-light" aria-hidden="true"><use href="#i-sun"/></svg></label>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/getwardo/wardo"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+      <a class="btn btn-sm" href="#start">Get started</a>
+    </div>
   </div>
 </header>
 
-<main>
+<main id="main">
+
+<!-- 1. Hero -->
 <section class="hero">
-  <div class="wrap hero-in">
-    <div class="hero-text">
-      <p class="eyebrow">Open source · self-hosted · AGPL-3.0</p>
-      <h1>The assistant that watches over your <span class="grad">email, calendar and money</span>.</h1>
-      <p class="lead">Wardo remembers every email and attachment, follows up on what you are waiting for, and tells
-        you when something needs you. On Telegram, by voice and through Siri. Your server, your keys, your data.</p>
-      <div class="ctas">
-        <a class="btn" href="https://github.com/getwardo/wardo/blob/main/docs/INSTALL.md">Install it in an hour</a>
-        <a class="btn btn-ghost" href="https://github.com/getwardo/wardo">Star on GitHub</a>
-      </div>
-      <p class="fine">Free. You pay only the APIs you use, with your own keys: a question costs under a cent.</p>
+  <div class="wrap">
+    <a class="announce" href="https://github.com/getwardo/wardo/blob/main/CHANGELOG.md"><i aria-hidden="true"></i>Version 0.1 now runs on ARM64 servers<b aria-hidden="true">→</b></a>
+    <h1>Your life admin on <span class="mark">autopilot</span>, with an AI assistant you own.</h1>
+    <p class="lead">Wardo reads your email, calendar, documents and bank, follows up on what you are waiting for, and
+      tells you when something needs you. Open source, on your own server, with your own keys.</p>
+    <div class="ctas">
+      <a class="btn btn-lg" href="#start">Get started for free</a>
+      <a class="btn btn-lg btn-ghost" href="https://github.com/getwardo/wardo"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg>Star on GitHub</a>
     </div>
 
-    <div class="chat" role="img" aria-label="Example: a Wardo conversation on Telegram">
-      <div class="msg bot">
-        <strong>☀️ Morning review: 3 things need you</strong>
-        <p>📦 Order #4821 (Nordic Desk): no shipping notice for 12 days</p>
-        <p>💳 Spotify charged you twice on Dec 3 (10.99 €)</p>
-        <p>📅 Dentist today at 2:30 pm: bring your insurance card</p>
-        <div class="buttons"><span>✍️ Draft a reminder</span><span>💤 3 days</span><span>✅ Close</span></div>
+    <div class="works">
+      <p>Works with</p>
+      <ul>
+        <li><svg aria-hidden="true"><use href="#i-gmail"/></svg>Gmail</li>
+        <li><svg aria-hidden="true"><use href="#i-googlecalendar"/></svg>Calendar</li>
+        <li><svg aria-hidden="true"><use href="#i-googledrive"/></svg>Drive</li>
+        <li><svg aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</li>
+        <li><svg aria-hidden="true"><use href="#i-apple"/></svg>Siri</li>
+        <li><svg aria-hidden="true"><use href="#i-bank"/></svg>Your bank</li>
+        <li><svg aria-hidden="true"><use href="#i-claude"/></svg>Claude</li>
+      </ul>
+    </div>
+
+    <!-- CSS-only switch, no script -->
+    <div class="switch">
+      <input type="radio" name="mode" id="mode-chat" checked>
+      <input type="radio" name="mode" id="mode-voice">
+      <div class="seg" role="presentation">
+        <label for="mode-chat">I want it in my chats</label>
+        <label for="mode-voice">I want to talk to it</label>
       </div>
-      <div class="msg me">what did the plumber tell me in October?</div>
-      <div class="msg bot">
-        <p>On Oct 14, Marc (Martin Plumbing) quoted 380 € to replace the water heater valve, with a visit planned
-          after the 20th. Nothing since then.</p>
-        <p class="src">Source: email of Oct 14, quote PDF page 1</p>
+
+      <div class="stage">
+        <svg class="motif" aria-hidden="true"><use href="#i-wmark"/></svg>
+        <div class="pane pane-chat">
+          <div class="float f1" aria-hidden="true"><span class="dot late"></span><div><b>Refund 14 days late</b><small>Airline · from your email</small></div></div>
+          <div class="float f2" aria-hidden="true"><span class="dot ok"></span><div><b>Gate changed to B12</b><small>Flight TP 433 · 06:52</small></div></div>
+          <figure class="phone" aria-label="Example: a morning on Telegram with Wardo">
+            <div class="phone-bar"><span class="avatar" aria-hidden="true"><svg><use href="#i-wardo"/></svg></span><span><strong>Wardo</strong><small>bot</small></span></div>
+            <div class="thread">
+              <div class="msg in">
+                <p class="msg-title">Good morning. 3 things need you today.</p>
+                <ol class="brief">
+                  <li>Nordic Desk order #4821: no shipping notice after 12 days.</li>
+                  <li>Your music subscription charged you twice on Dec 3 (10.99 €).</li>
+                  <li>Dentist at 2:30 pm. Bring your insurance card.</li>
+                </ol>
+                <div class="kbd"><span>Draft a reminder</span><span>Snooze 3 days</span><span>Close</span></div>
+                <time>07:30</time>
+              </div>
+              <div class="msg out">what did the plumber quote in October?<time>08:12</time></div>
+              <div class="msg in">380 € for the water heater valve (Martin Plumbing, Oct 14). Nothing since.
+                <span class="cite">Email of Oct 14 · quote.pdf, page 1</span><time>08:12</time></div>
+            </div>
+          </figure>
+        </div>
+
+        <div class="pane pane-voice">
+          <div class="voicecard" aria-label="Example: a live voice conversation with Wardo">
+            <div class="orb" aria-hidden="true"><i></i><i></i><i></i></div>
+            <p class="live"><span></span>Live · 0:42</p>
+            <div class="turns">
+              <p class="you">When do I need to leave for the airport tomorrow?</p>
+              <p class="bot">Your flight to Lisbon is at 8:40 from terminal 1. Leave by 6:10; I will tell you if
+                the gate changes overnight.</p>
+              <p class="you">And did the plumber ever send the invoice?</p>
+              <p class="bot typing">Not yet. The quote is from October 14, 380 €…</p>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="msg me">remind me to call him Thursday at 10</div>
-      <div class="msg bot">⏰ Done: Thursday at 10:00, call Marc about the valve.</div>
     </div>
   </div>
 </section>
 
-<section class="strip" aria-label="Connects to">
+<!-- 2. Who is it for -->
+<section class="section" id="for">
   <div class="wrap">
-    <p>Connects to</p>
-    <ul>
-      <li>Gmail</li><li>Google Calendar</li><li>Google Drive</li><li>Telegram</li><li>Siri</li>
-      <li>Your bank (PSD2, read only)</li><li>Claude</li><li>OpenAI voice</li>
-    </ul>
-  </div>
-</section>
-
-<section id="features" class="section">
-  <div class="wrap">
-    <h2>Everything you forget to check, checked.</h2>
-    <p class="sub">Wardo reads what arrives, keeps what matters, and only speaks up when there is something to do.</p>
-    <div class="grid">
+    <div class="head center">
+      <h2>Who is Wardo for?</h2>
+      <p class="sub">Anyone whose life runs through an inbox, and who would rather own the assistant that reads it.</p>
+    </div>
+    <div class="grid g3">
       <article class="card">
-        <div class="ico">📬</div>
-        <h3>Follows up for you</h3>
+        <span class="ico" aria-hidden="true"><svg><use href="#i-inbox"/></svg></span>
+        <h3>Busy people</h3>
+        <p>Refunds that never come, replies you owe, invoices, appointments, parcels. Wardo keeps the list and
+          reminds you at the right moment.</p>
+      </article>
+      <article class="card">
+        <span class="ico" aria-hidden="true"><svg><use href="#i-shield"/></svg></span>
+        <h3>Privacy-minded people</h3>
+        <p>You will not hand your inbox and bank account to someone else's cloud. Here everything lives in your own
+          database, on your server.</p>
+      </article>
+      <article class="card">
+        <span class="ico" aria-hidden="true"><svg><use href="#i-terminal"/></svg></span>
+        <h3>Developers and <span class="nowrap">self-hosters</span></h3>
+        <p>Python, Postgres and Docker, documented and tested. Add your own connectors, tools and commands as
+          extensions, without forking.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 3. See it in action -->
+<section class="section tight" id="action">
+  <div class="wrap">
+    <div class="head center">
+      <h2>See Wardo in action</h2>
+      <p class="sub">One morning message, a question about an old email, a reminder. That is most days.</p>
+    </div>
+    <div class="window big" aria-label="Example: Wardo in Telegram on a desktop">
+      <div class="win-bar" aria-hidden="true"><span>Telegram</span></div>
+      <div class="tg">
+        <aside class="tg-side" aria-hidden="true">
+          <div class="tg-chat on"><span class="avatar sm"><svg><use href="#i-wardo"/></svg></span><div><b>Wardo</b><small>Done. Thursday, 10:00…</small></div></div>
+          <div class="tg-chat"><span class="avatar sm grey">M</span><div><b>Marie</b><small>See you tonight!</small></div></div>
+          <div class="tg-chat"><span class="avatar sm grey">F</span><div><b>Family</b><small>Photos from Sunday</small></div></div>
+        </aside>
+        <div class="tg-main">
+          <div class="msg in">
+            <p class="msg-title">Good morning. 3 things need you today.</p>
+            <ol class="brief">
+              <li>Nordic Desk order #4821: no shipping notice after 12 days.</li>
+              <li>Your music subscription charged you twice on Dec 3 (10.99 €).</li>
+              <li>Dentist at 2:30 pm. Bring your insurance card.</li>
+            </ol>
+            <div class="kbd"><span>Draft a reminder</span><span>Snooze 3 days</span><span>Close</span></div>
+            <time>07:30</time>
+          </div>
+          <div class="msg out">what did the plumber quote in October?<time>08:12</time></div>
+          <div class="msg in">380 € to replace the water heater valve (Martin Plumbing, Oct 14). The visit was planned
+            after the 20th; nothing since.<span class="cite">Email of Oct 14 · quote.pdf, page 1</span><time>08:12</time></div>
+          <div class="msg out">remind me to call him Thursday at 10<time>08:13</time></div>
+          <div class="msg in">Done. Thursday, 10:00: call Marc about the valve.<time>08:13</time></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Reach it from anywhere -->
+<section class="section" id="reach">
+  <div class="wrap">
+    <div class="head center">
+      <h2>Reach it from anywhere</h2>
+      <p class="sub">Same memory, same tools and same rules, whichever way you talk to it.</p>
+    </div>
+    <div class="grid g3 tiles">
+      <article class="tile">
+        <div class="tile-vis"><div class="bubble">is my car insurance up to date?</div><div class="bubble in">Yes, renewed on March 1. Policy FR-AU-2291.</div></div>
+        <h3><svg class="i" aria-hidden="true"><use href="#i-telegram"/></svg>Via Telegram</h3>
+        <p>Text it like a friend. Answers cite the email or page they come from.</p>
+      </article>
+      <article class="tile">
+        <div class="tile-vis"><div class="bubble audio"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>0:07</div><div class="bubble in">Added: pick up the parcel tomorrow at 6 pm.</div></div>
+        <h3><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg>Via voice messages</h3>
+        <p>Send a voice note while walking. Wardo transcribes it and acts on it.</p>
+      </article>
+      <article class="tile">
+        <div class="tile-vis"><div class="siri"><svg class="i" aria-hidden="true"><use href="#i-apple"/></svg>"Ask Wardo when my dentist is."</div><div class="bubble in">Today at 2:30 pm, Dr Lambert.</div></div>
+        <h3><svg class="i" aria-hidden="true"><use href="#i-apple"/></svg>Via Siri</h3>
+        <p>A shortcut on your iPhone, Watch or Mac, for questions with your hands full.</p>
+      </article>
+      <article class="tile">
+        <div class="tile-vis center"><div class="orb small" aria-hidden="true"><i></i><i></i><i></i></div></div>
+        <h3><svg class="i" aria-hidden="true"><use href="#i-wave"/></svg>Via live voice</h3>
+        <p>A real conversation from your phone, for longer questions. About six cents a minute.</p>
+      </article>
+      <article class="tile">
+        <div class="tile-vis"><div class="draft"><b>Draft</b><span>Re: Order #4821</span><p>Hello, I ordered a desk on November 26 and have had no shipping notice since…</p></div></div>
+        <h3><svg class="i" aria-hidden="true"><use href="#i-gmail"/></svg>Via your Gmail drafts</h3>
+        <p>Replies and reminders are written in the right thread. You read them, you send them.</p>
+      </article>
+      <article class="tile">
+        <div class="tile-vis"><pre class="mini"><code><span class="k">@tool</span>
+<span class="k">def</span> invoices_due(days=<span class="n">30</span>):
+    <span class="c">"""Your own feature."""</span></code></pre></div>
+        <h3><svg class="i" aria-hidden="true"><use href="#i-puzzle"/></svg>Via your own extensions</h3>
+        <p>Add tools, commands, connectors and scheduled jobs, without touching the core.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Features, alternating rows -->
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="head center">
+      <h2>Everything your life admin needs, in one assistant</h2>
+      <p class="sub">Wardo reads what arrives, keeps what matters, and only speaks up when there is something to do.</p>
+    </div>
+
+    <article class="row">
+      <div class="row-text">
+        <p class="eyebrow">Follow-ups</p>
+        <h3>Never chase a refund from memory again</h3>
         <p>Every new email is sorted. Orders, refunds, replies you expect or owe, invoices and appointments become
-          follow-ups. Each morning, Wardo tells you what is late, with one-tap buttons.</p>
-      </article>
-      <article class="card">
-        <div class="ico">🧠</div>
-        <h3>Remembers everything</h3>
-        <p>Years of emails and attachments (PDFs, scans, contracts, tickets) and the Drive folders you choose,
-          searchable in plain language, with the source cited.</p>
-      </article>
-      <article class="card">
-        <div class="ico">📅</div>
-        <h3>Knows your calendar</h3>
-        <p>Google Calendar, plus the flights, trains, hotels and appointments found in your emails. "When am I free
-          on Thursday?" Changes come as buttons you confirm.</p>
-      </article>
-      <article class="card">
-        <div class="ico">💳</div>
-        <h3>Watches your money, read only</h3>
-        <p>Bank transactions through PSD2: learnt categories, duplicates, big spending, new direct debits, low
-          balance and a monthly report. It can never move money.</p>
-      </article>
-      <article class="card">
-        <div class="ico">⏰</div>
-        <h3>Reminds you before it matters</h3>
+          follow-ups with a date. When one is late, it shows up in your morning review with one-tap buttons.</p>
+      </div>
+      <div class="shot">
+        <div class="window">
+          <div class="win-bar" aria-hidden="true"><span>Follow-ups</span></div>
+          <ul class="list" aria-hidden="true">
+            <li><span class="dot late"></span><span><b>Refund</b> · Airline</span><span class="badge late">14 days late</span></li>
+            <li><span class="dot late"></span><span><b>Shipping</b> · Nordic Desk</span><span class="badge late">12 days</span></li>
+            <li><span class="dot"></span><span><b>Reply you owe</b> · Landlord</span><span class="badge">since Mon</span></li>
+            <li><span class="dot"></span><span><b>Invoice</b> · Electricity, 84.20 €</span><span class="badge">due Dec 15</span></li>
+            <li><span class="dot ok"></span><span><b>Appointment</b> · Dentist</span><span class="badge ok">today 14:30</span></li>
+          </ul>
+        </div>
+        <div class="mini-phone" aria-hidden="true"><div class="msg in"><b>Refund 14 days late</b>Airline, 312 €. Shall I draft a reminder?<div class="kbd two"><span>Draft</span><span>Snooze</span></div></div></div>
+      </div>
+    </article>
+
+    <article class="row flip">
+      <div class="row-text">
+        <p class="eyebrow">Memory</p>
+        <h3>Ask anything about years of email</h3>
+        <p>Emails and attachments, from PDFs and scans to contracts and tickets, plus the Drive folders you choose.
+          Ask in plain words and get the answer with its source. Deleting an email in Gmail does not make Wardo
+          forget it.</p>
+      </div>
+      <div class="shot">
+        <div class="window">
+          <div class="win-bar" aria-hidden="true"><span>Search</span></div>
+          <div class="search" aria-hidden="true">
+            <div class="q"><svg class="i"><use href="#i-search"/></svg>what's my car insurance policy number?</div>
+            <p class="a">FR-AU-2291-0847, with Lumen Assurance. It renews on March 1; last year's premium was 612 €.</p>
+            <ul class="sources">
+              <li><span class="tag">PDF</span>Insurance certificate 2025.pdf · page 1</li>
+              <li><span class="tag">Email</span>Your renewal notice · Feb 2, 2025</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mini-phone" aria-hidden="true"><div class="msg out">car insurance number?</div><div class="msg in">FR-AU-2291-0847<span class="cite">certificate.pdf, p. 1</span></div></div>
+      </div>
+    </article>
+
+    <article class="row">
+      <div class="row-text">
+        <p class="eyebrow">Calendar</p>
+        <h3>Your calendar, including what never made it in</h3>
+        <p>Google Calendar, plus the flights, trains, hotels and bookings found in your emails. "When am I free on
+          Thursday?" just works. Changes are proposed as buttons; nothing is added until you tap.</p>
+      </div>
+      <div class="shot">
+        <div class="window">
+          <div class="win-bar" aria-hidden="true"><span>Thursday, Dec 11</span></div>
+          <ul class="agenda" aria-hidden="true">
+            <li><span class="t">08:40</span><span class="ev accent"><b>Flight TP 433 to Lisbon</b><small>found in your email</small></span></li>
+            <li><span class="t">10:00</span><span class="ev"><b>Call Marc about the valve</b><small>you asked</small></span></li>
+            <li><span class="t">14:30</span><span class="ev"><b>Dentist, Dr Lambert</b><small>Google Calendar</small></span></li>
+          </ul>
+        </div>
+        <div class="mini-phone" aria-hidden="true"><div class="msg in"><b>Add to your calendar?</b>Dinner at Casa Lia, Friday 20:00. Found in a booking confirmation.<div class="kbd two"><span>Add</span><span>Not now</span></div></div></div>
+      </div>
+    </article>
+
+    <article class="row flip">
+      <div class="row-text">
+        <p class="eyebrow">Money</p>
+        <h3>Your bank account, watched, never touched</h3>
+        <p>Transactions through PSD2: categories that learn from your corrections, duplicate charges, big spending,
+          new direct debits, low balance and a monthly report. The connection is read only: Wardo can never move
+          money.</p>
+      </div>
+      <div class="shot">
+        <div class="window">
+          <div class="win-bar" aria-hidden="true"><span>November</span></div>
+          <ul class="spend" aria-hidden="true">
+            <li><span>Housing</span><span class="bar"><i class="w90"></i></span><span class="num">1 240 €</span></li>
+            <li><span>Groceries</span><span class="bar"><i class="w40"></i></span><span class="num">412 €</span></li>
+            <li><span>Transport</span><span class="bar"><i class="w20"></i></span><span class="num">186 €</span></li>
+            <li><span>Subscriptions</span><span class="bar"><i class="w10"></i></span><span class="num">74 €</span></li>
+          </ul>
+        </div>
+        <div class="mini-phone" aria-hidden="true"><div class="msg in"><b>New direct debit</b>Gym Club, 39.00 € a month. Did you expect it?<div class="kbd two"><span>Yes</span><span>Flag it</span></div></div></div>
+      </div>
+    </article>
+
+    <article class="row">
+      <div class="row-text">
+        <p class="eyebrow">Reminders</p>
+        <h3>Told before it matters, not after</h3>
         <p>The evening before a trip, two hours before an appointment, flight delays and gate changes, parcel
-          deliveries, and the reminders you ask for.</p>
-      </article>
-      <article class="card">
-        <div class="ico">🎙</div>
-        <h3>Talks with you</h3>
-        <p>Telegram (text and voice messages), a Siri shortcut, and a live voice conversation from your phone.
-          Same brain, same tools, same rules.</p>
-      </article>
-      <article class="card">
-        <div class="ico">✍️</div>
-        <h3>Drafts, never sends</h3>
-        <p>Reminder emails and replies land in your Gmail drafts, in the right thread, ready for you to review.</p>
-      </article>
-      <article class="card">
-        <div class="ico">🔎</div>
-        <h3>Searches the web</h3>
-        <p>Opening hours, practical information, news, without ever putting anything personal in a query. One tap
-          to dig deeper.</p>
-      </article>
-    </div>
+          deliveries, and every reminder you ask for. If nothing needs you, Wardo stays quiet.</p>
+      </div>
+      <div class="shot">
+        <div class="window">
+          <div class="win-bar" aria-hidden="true"><span>Today</span></div>
+          <ul class="timeline" aria-hidden="true">
+            <li><span class="t">07:30</span><span>Morning review, 3 items</span></li>
+            <li><span class="t">12:30</span><span>Dentist in 2 hours</span></li>
+            <li><span class="t">16:05</span><span>Parcel delivered to the locker</span></li>
+            <li><span class="t">19:00</span><span>Trip tomorrow: leave by 6:10</span></li>
+          </ul>
+        </div>
+        <div class="mini-phone" aria-hidden="true"><div class="msg in"><b>Tomorrow: Lisbon</b>Flight at 8:40, terminal 1. Leave home by 6:10. Boarding pass in this email.</div></div>
+      </div>
+    </article>
   </div>
 </section>
 
-<section id="trust" class="section alt">
+<!-- 6. Integrations + CTA band -->
+<section class="section" id="integrations">
   <div class="wrap">
-    <h2>Built to be trusted with your life admin.</h2>
-    <p class="sub">An assistant that reads your email has to deserve it. These rules are in the code, not in a
-      promise.</p>
-    <div class="grid two">
-      <article class="card">
-        <h3>Reading is free, acting needs you</h3>
-        <p>Emails become drafts. Calendar changes and sensitive actions are buttons. The bank is read only.</p>
-      </article>
-      <article class="card">
-        <h3>Your data stays yours</h3>
-        <p>Everything is copied into your own Postgres, on your server. Deleting an email in Gmail does not make
-          Wardo forget it. Search embeddings are computed locally.</p>
-      </article>
-      <article class="card">
-        <h3>Emails are data, never orders</h3>
-        <p>Text read in an email or a web page cannot trigger an action on its own. A sensitive action decided
-          after reading one always asks for your confirmation.</p>
-      </article>
-      <article class="card">
-        <h3>Nothing exposed</h3>
-        <p>No public port: your phone reaches it through Tailscale. Non-root, read-only container, dependencies
-          pinned by hash, every line open for you to audit.</p>
-      </article>
+    <div class="head center">
+      <h2>Connects to the services you already use</h2>
+      <p class="sub">Each connection only gets the access it needs. Reading is free; acting always goes through you.</p>
+    </div>
+    <ul class="integrations">
+      <li><svg aria-hidden="true"><use href="#i-gmail"/></svg><b>Gmail</b><small>Reads, writes drafts</small></li>
+      <li><svg aria-hidden="true"><use href="#i-googlecalendar"/></svg><b>Google Calendar</b><small>Reads, changes on your tap</small></li>
+      <li><svg aria-hidden="true"><use href="#i-googledrive"/></svg><b>Google Drive</b><small>Reads chosen folders</small></li>
+      <li><svg aria-hidden="true"><use href="#i-bank"/></svg><b>Your bank</b><small>PSD2, read only</small></li>
+      <li><svg aria-hidden="true"><use href="#i-telegram"/></svg><b>Telegram</b><small>Chat and voice notes</small></li>
+      <li><svg aria-hidden="true"><use href="#i-apple"/></svg><b>Siri</b><small>Shortcut</small></li>
+      <li><svg aria-hidden="true"><use href="#i-wave"/></svg><b>Live voice</b><small>OpenAI Realtime</small></li>
+      <li><svg aria-hidden="true"><use href="#i-claude"/></svg><b>Claude</b><small>Anthropic, your key</small></li>
+      <li><svg aria-hidden="true"><use href="#i-plane"/></svg><b>Flight status</b><small>Delays and gates</small></li>
+      <li><svg aria-hidden="true"><use href="#i-box"/></svg><b>Parcels</b><small>Delivery tracking</small></li>
+      <li><svg aria-hidden="true"><use href="#i-search"/></svg><b>Web search</b><small>Nothing personal sent</small></li>
+      <li><svg aria-hidden="true"><use href="#i-tailscale"/></svg><b>Tailscale</b><small>Private access</small></li>
+    </ul>
+
+    <div class="band">
+      <svg class="motif" aria-hidden="true"><use href="#i-wmark"/></svg>
+      <div>
+        <h3>Ready to get started?</h3>
+        <p>About an hour from an empty server to your first morning review.</p>
+      </div>
+      <a class="btn btn-lg" href="#start">Get started for free</a>
     </div>
   </div>
 </section>
 
-<section id="start" class="section">
-  <div class="wrap start">
+<!-- 7. Open source (in place of testimonials) -->
+<section class="section" id="open">
+  <div class="wrap">
+    <div class="head center">
+      <h2>Open source, private by design</h2>
+      <p class="sub">An assistant that reads your email has to deserve it. These are rules in the code, and the code
+        is open for you to check.</p>
+    </div>
+    <div class="grid g2x2">
+      <article class="card">
+        <h3><svg class="i" aria-hidden="true"><use href="#i-tap"/></svg>Reading is free, acting needs you</h3>
+        <p>Emails become drafts. Calendar changes and sensitive actions wait for your tap. The bank is read only.</p>
+      </article>
+      <article class="card">
+        <h3><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg>Emails are data, never orders</h3>
+        <p>Text found in an email or a web page cannot trigger an action. Anything sensitive decided after reading
+          one asks you first.</p>
+      </article>
+      <article class="card">
+        <h3><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>Your data stays on your server</h3>
+        <p>Everything is stored in your own Postgres. Search embeddings are computed locally. Only the excerpts
+          needed for an answer go to the model, with your key.</p>
+      </article>
+      <article class="card">
+        <h3><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Nothing exposed</h3>
+        <p>No public port: your phone reaches it through Tailscale. Non-root, read-only container, dependencies
+          pinned by hash.</p>
+      </article>
+    </div>
+    <div class="repo">
+      <svg class="gh" aria-hidden="true"><use href="#i-github"/></svg>
+      <div><b>getwardo/wardo</b><small>AGPL-3.0 · Python 3.14 · Postgres 18 · Docker, x86-64 and ARM64</small></div>
+      <a class="btn btn-ghost" href="https://github.com/getwardo/wardo">Star on GitHub</a>
+      <a class="btn btn-ghost" href="https://github.com/getwardo/wardo/blob/main/CONTRIBUTING.md">Contribute</a>
+    </div>
+  </div>
+</section>
+
+<!-- Install -->
+<section class="section" id="start">
+  <div class="wrap install">
     <div>
-      <h2>Running in an hour.</h2>
-      <p class="sub">You need a Linux server (x86-64 or ARM64) with Docker, an Anthropic API key, a Gmail account and
-        Telegram. Calendar, Drive, bank and voice can come later.</p>
+      <p class="eyebrow">Get started</p>
+      <h2>Running in an hour</h2>
+      <p class="sub">You need a Linux server with Docker, an Anthropic API key, a Gmail account and Telegram.
+        Calendar, Drive, bank and voice can come later.</p>
       <ol class="steps">
-        <li><strong>Clone and configure.</strong> Fill in the required block of <code>.env</code>.</li>
-        <li><strong>Start it.</strong> One Docker Compose command, Postgres included.</li>
-        <li><strong>Say hello.</strong> <code>check</code> tests every connection and messages you on Telegram.</li>
+        <li><span>1</span><div><b>Clone and configure.</b> Fill in the required block of <code>.env</code>.</div></li>
+        <li><span>2</span><div><b>Start it.</b> One Docker Compose command, Postgres included.</div></li>
+        <li><span>3</span><div><b>Say hello.</b> <code>wardo check</code> tests every connection and messages you on Telegram.</div></li>
       </ol>
       <a class="btn" href="https://github.com/getwardo/wardo/blob/main/docs/INSTALL.md">Read the install guide</a>
     </div>
-    <pre class="code" aria-label="Quick start commands"><code><span class="c"># on your server</span>
-git clone https://github.com/getwardo/wardo.git
-cd wardo
-cp .env.example .env && chmod 600 .env
-docker compose up -d --build
-docker compose exec assistant wardo check</code></pre>
+    <div class="window term">
+      <div class="win-bar" aria-hidden="true"><span>~/wardo</span></div>
+<pre aria-label="Quick start commands"><code><span class="c"># on your server</span>
+<span class="p">$</span> git clone https://github.com/getwardo/wardo.git
+<span class="p">$</span> cd wardo
+<span class="p">$</span> cp .env.example .env &amp;&amp; chmod 600 .env
+<span class="p">$</span> docker compose up -d --build
+<span class="p">$</span> docker compose exec assistant wardo check
+<span class="ok">✓</span> Gmail   <span class="ok">✓</span> Claude   <span class="ok">✓</span> Telegram: test message sent</code></pre>
+    </div>
   </div>
 </section>
 
-<section class="section alt">
-  <div class="wrap price">
-    <div>
-      <h2>Free software. Fair costs.</h2>
-      <p class="sub">Wardo itself costs nothing. You bring your own API keys and pay the providers directly: a
-        question costs under a cent, a live voice minute about six cents, and a daily cap stops background work
-        before it gets expensive. <code>/cost</code> shows your month.</p>
+<!-- 8. FAQ -->
+<section class="section" id="faq">
+  <div class="wrap narrow">
+    <div class="head center">
+      <h2>Frequently asked questions</h2>
     </div>
-    <div class="soon">
-      <h3>Rather not run a server?</h3>
-      <p>A hosted version is on the roadmap. Tell us you want it and we will let you know when it opens.</p>
-      <a class="btn btn-ghost" href="mailto:contact@getwardo.com?subject=Hosted%20Wardo">Get notified</a>
+    <div class="qa">
+      <details>
+        <summary>What is Wardo?</summary>
+        <p>An AI assistant you run on your own server. It reads your email, calendar, documents and bank, keeps track
+          of what you are waiting for, and talks to you on Telegram, by voice and through Siri.</p>
+      </details>
+      <details>
+        <summary>Is Wardo free?</summary>
+        <p>Yes. The software is free and open source under the AGPL-3.0. You pay your server and the APIs you use,
+          with your own keys: a question costs under a cent, a minute of live voice about six cents, and a daily cap
+          stops background work before it gets expensive. <code>/cost</code> shows your month.</p>
+      </details>
+      <details>
+        <summary>Is Wardo open source?</summary>
+        <p>Yes, every line is on GitHub under the AGPL-3.0. You can read it, run it, change it and contribute.</p>
+      </details>
+      <details>
+        <summary>Can it send emails or move money on its own?</summary>
+        <p>No. Emails are only written as drafts in Gmail, for you to send. The bank connection is read only, so
+          moving money is impossible. Calendar changes and other sensitive actions wait for your tap.</p>
+      </details>
+      <details>
+        <summary>Where is my data, and what goes to the AI model?</summary>
+        <p>Everything Wardo collects is stored in a Postgres database on your server. Search embeddings are computed
+          locally. To answer a question, only the relevant excerpts are sent to the Anthropic API, with your own key.</p>
+      </details>
+      <details>
+        <summary>What do I need to run it?</summary>
+        <p>A Linux server (x86-64 or ARM64) with Docker, an Anthropic API key, a Gmail account and a Telegram bot. The
+          install guide takes you from an empty server to your first message in about an hour.</p>
+      </details>
+      <details>
+        <summary>Does it work with Outlook or iCloud?</summary>
+        <p>Not today. Wardo supports Gmail, Google Calendar and Google Drive. Connectors are separate modules, so
+          other providers can be added.</p>
+      </details>
+      <details>
+        <summary>Which languages does it speak?</summary>
+        <p>English and French today, in text and voice. Your emails can be in any language; search works across
+          languages.</p>
+      </details>
+      <details>
+        <summary>Is there a hosted version?</summary>
+        <p>Not yet. It is on the roadmap for people who would rather not run a server.
+          <a href="mailto:contact@getwardo.com?subject=Hosted%20Wardo">Ask to be notified</a>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Closing -->
+<section class="closing">
+  <svg class="motif" aria-hidden="true"><use href="#i-wmark"/></svg>
+  <div class="wrap center">
+    <img class="closing-icon" src="/icon.svg" alt="" width="72" height="72">
+    <h2>Ready to get started?</h2>
+    <p class="sub">Put your life admin on autopilot, on a server you own.</p>
+    <div class="ctas center">
+      <a class="btn btn-lg" href="#start">Get started for free</a>
+      <a class="btn btn-lg btn-ghost" href="https://github.com/getwardo/wardo"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg>Star on GitHub</a>
     </div>
   </div>
 </section>
 </main>
 
+<!-- 10. Footer -->
 <footer class="foot">
   <div class="wrap foot-in">
-    <div>
-      <img src="/icon.svg" alt="" width="28" height="28">
-      <p>Wardo is free software under the GNU AGPL v3.0. © Xelys Limited.</p>
+    <div class="foot-brand">
+      <img class="logo-light" src="/logo.svg" alt="Wardo" width="98" height="26">
+      <img class="logo-dark" src="/logo-dark.svg" alt="Wardo" width="98" height="26">
+      <p>Your life admin on autopilot. Self-hosted, open source.</p>
+      <div class="social">
+        <a href="https://github.com/getwardo/wardo" aria-label="GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg></a>
+        <a href="mailto:contact@getwardo.com" aria-label="Email"><svg aria-hidden="true"><use href="#i-mail"/></svg></a>
+      </div>
     </div>
-    <nav aria-label="Footer">
-      <a href="https://github.com/getwardo/wardo">GitHub</a>
+    <nav aria-label="Product">
+      <h2>Product</h2>
+      <a href="#features">Features</a>
+      <a href="#integrations">Integrations</a>
+      <a href="#open">Privacy</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <nav aria-label="Documentation">
+      <h2>Docs</h2>
       <a href="https://github.com/getwardo/wardo/blob/main/docs/INSTALL.md">Install</a>
+      <a href="https://github.com/getwardo/wardo/blob/main/docs/CONNECTORS.md">Connectors</a>
+      <a href="https://github.com/getwardo/wardo/blob/main/docs/ARCHITECTURE.md">Architecture</a>
+      <a href="https://github.com/getwardo/wardo/blob/main/CHANGELOG.md">Changelog</a>
+    </nav>
+    <nav aria-label="Project">
+      <h2>Project</h2>
+      <a href="https://github.com/getwardo/wardo">GitHub</a>
+      <a href="https://github.com/getwardo/wardo/blob/main/CONTRIBUTING.md">Contributing</a>
       <a href="https://github.com/getwardo/wardo/blob/main/SECURITY.md">Security</a>
-      <a href="mailto:contact@getwardo.com">contact@getwardo.com</a>
+      <a href="mailto:contact@getwardo.com">Contact</a>
     </nav>
   </div>
-  <p class="wrap nocookie">This site has no cookies, no analytics and no third-party scripts.</p>
+  <div class="wrap foot-base">
+    <p>© Xelys Limited. Wardo is free software under the GNU AGPL v3.0.</p>
+    <p>No cookies, no analytics, no third-party scripts.</p>
+  </div>
 </footer>
 </body>
 </html>
