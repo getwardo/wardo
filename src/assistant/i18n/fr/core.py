@@ -2,6 +2,8 @@
 MESSAGES = {
     # channels/telegram/router.py
     "Commands:\n"
+    "/connect — your connections: calendar, documents, bank, voice\n"
+    "/history — loading of your past emails (pause, resume)\n"
     "/followups — open follow-ups\n"
     "/tasks — open tasks\n"
     "/agenda — the next 30 days (Google Calendar + flights, trains, hotels, appointments taken from emails)\n"
@@ -20,8 +22,10 @@ MESSAGES = {
     "search.\n"
     "✈️📦 I watch your flights (delay, gate) and your parcels (delivery) taken from emails; ask me “where is my "
     "parcel?”.\n"
-    "🎙 You can also send me a voice message, or talk to me from the iPhone: “Hey Siri, {name}”.":
+    "🎙 You can also send me a voice message, or talk to me from your phone: “Hey Siri, {name}”.":
         "Commandes :\n"
+        "/connecter — tes connexions : agenda, documents, banque, voix\n"
+        "/historique — chargement de tes anciens mails (pause, reprise)\n"
         "/suivis — suivis ouverts\n"
         "/taches — tâches ouvertes\n"
         "/agenda — les 30 prochains jours (Google Agenda + vols, trains, hôtels, RDV tirés des mails)\n"
@@ -42,7 +46,7 @@ MESSAGES = {
         "recherche plus poussée.\n"
         "✈️📦 Je surveille tes vols (retard, porte) et tes colis (livraison) tirés des mails ; demande-moi « où "
         "en est mon colis ? ».\n"
-        "🎙 Tu peux aussi m'envoyer un vocal, ou me parler depuis l'iPhone : « Dis Siri, {name} ».",
+        "🎙 Tu peux aussi m'envoyer un vocal, ou me parler depuis ton téléphone : « Dis Siri, {name} ».",
     "Already done": "Déjà fait",
     "Error": "Erreur",
     "⚠️ Action failed: {error}": "⚠️ Action impossible : {error}",

@@ -3,6 +3,7 @@ notification only when useful. Periodic Gmail check (poll) and history recovery 
 import json
 import logging
 import re
+from collections.abc import Callable
 from datetime import datetime
 
 from .. import clock, db
@@ -275,14 +276,17 @@ def poll(notify: bool = True) -> int:
     return n
 
 
-def backfill(days: int) -> int:
-    """Analyzes the history without notifying (to find the topics still open)."""
+def backfill(days: int, stop: Callable[[], None] | None = None) -> int:
+    """Analyzes the history without notifying (to find the topics still open). Resumable: emails already sorted are
+    skipped. `stop` is called between two emails and may raise to interrupt it (pause of the history)."""
     n = 0
     with gmail.session() as g, db.conn() as c:
         uidvalidity, uidnext = g.select_all()
         uids = g.search_recent(days)
         log.info("backfill: %d messages over %d days", len(uids), days)
         for i, uid in enumerate(uids, 1):
+            if stop:
+                stop()
             try:
                 msg = g.fetch(uid)
                 if msg:

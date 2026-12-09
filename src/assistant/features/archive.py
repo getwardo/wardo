@@ -2,6 +2,7 @@
 catch-up of the indexing of mails for which it failed."""
 import logging
 import re
+from collections.abc import Callable
 from datetime import date, timedelta
 
 from .. import clock, db
@@ -21,9 +22,17 @@ def schedule_archive(days: int):
         db.job_state.delete(c, "archive", key="done")
 
 
-def archive_job() -> dict | None:
+def archive_done() -> bool:
+    """The requested archive is finished (or none was requested)."""
+    with db.conn() as c:
+        since = db.job_state.get(c, "archive", key="since")
+        return not since or db.job_state.get(c, "archive", key="done") == since
+
+
+def archive_job(stop: Callable[[], None] | None = None) -> dict | None:
     """Does or resumes the requested archive, if it is not finished and nobody else is doing it.
-    A transient failure (API, Gmail) interrupts the work with an exception: it will resume later."""
+    A transient failure (API, Gmail) interrupts the work with an exception: it will resume later. `stop` is called
+    between two emails and may raise to interrupt it (pause of the history)."""
     with db.conn() as c:
         since = db.job_state.get(c, "archive", key="since")
         if not since or db.job_state.get(c, "archive", key="done") == since:
@@ -31,13 +40,13 @@ def archive_job() -> dict | None:
     with db.advisory_lock(ARCHIVE_LOCK) as ok:  # held during the whole archive (dedicated connection)
         if not ok:
             return None
-        st = archive(date.fromisoformat(since))
+        st = archive(date.fromisoformat(since), stop)
         with db.conn() as c:
             db.job_state.put(c, "archive", key="done", value=since)
         return st
 
 
-def archive(since: date) -> dict:
+def archive(since: date, stop: Callable[[], None] | None = None) -> dict:
     """Remembers the history (no follow-up, task, event nor notification) and indexes mails and attachments.
     Resumable: what is already indexed is skipped."""
     st: dict[str, float] = {"vus": 0, "archives": 0, "ignores": 0, "indexes": 0, "passages": 0, "erreurs": 0}
@@ -51,6 +60,8 @@ def archive(since: date) -> dict:
         with gmail.session() as g, db.conn() as c:
             g.select_all()
             for uid in uids[start:start + 200]:
+                if stop:
+                    stop()
                 st["vus"] += 1
                 try:
                     _archive_one(c, g, uid, st)

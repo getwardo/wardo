@@ -24,14 +24,19 @@ from decimal import Decimal
 from urllib.parse import parse_qs, urlparse
 
 import httpx
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.x509.oid import NameOID
 
 from ... import clock, db
 from ...i18n import t
 from ...llm import costs
 from ...settings import settings
+from .. import relay
 from ..base import Alert, Emit
 from .categorize import categorize_pending
-from .common import norm
+from .common import app_id, aspsp, country, norm
 
 log = logging.getLogger(__name__)
 
@@ -58,7 +63,12 @@ TRANSIENT_CODES = {"ASPSP_ERROR", "ASPSP_TIMEOUT", "ASPSP_RATE_LIMIT_EXCEEDED"}
 
 
 def configured() -> bool:
-    return bool(settings.ENABLEBANKING_APP_ID) and os.path.exists(settings.ENABLEBANKING_KEY_FILE)
+    return bool(app_id()) and os.path.exists(settings.ENABLEBANKING_KEY_FILE)
+
+
+def ready() -> bool:
+    """Configured and the bank chosen: the consent link can be made."""
+    return configured() and bool(aspsp()) and bool(country())
 
 
 def transient(e: BaseException) -> bool:
@@ -68,6 +78,22 @@ def transient(e: BaseException) -> bool:
 
 
 # --- API --------------------------------------------------------------------------------------
+def reset_token() -> None:
+    """The application changed (id chosen on Telegram): the next call signs a new token."""
+    global _jwt
+    _jwt = None
+
+
+def application() -> dict:
+    """The Enable Banking application (name, active...): checks the id and the key together."""
+    return _api("GET", "/application")
+
+
+def banks(country_code: str) -> list[str]:
+    """Names of the banks Enable Banking reaches in a country."""
+    return [a["name"] for a in _api("GET", "/aspsps", {"country": country_code}).get("aspsps", []) if a.get("name")]
+
+
 def _token() -> str:
     global _jwt
     if _jwt and _jwt[1] > _time.time():
@@ -77,7 +103,7 @@ def _token() -> str:
         key = f.read()
     now = int(_time.time())
     tok = jwt.encode({"iss": "enablebanking.com", "aud": "api.enablebanking.com", "iat": now, "exp": now + 3600},
-                     key, algorithm="RS256", headers={"kid": settings.ENABLEBANKING_APP_ID})
+                     key, algorithm="RS256", headers={"kid": app_id()})
     _jwt = (tok, now + 3000)
     return tok
 
@@ -98,18 +124,41 @@ def _api(method: str, path: str, params=None, body=None) -> dict:
     return r.json() if r.content else {}
 
 
+def ensure_key() -> str:
+    """Creates the application's key pair once (RSA 4096, private key in ENABLEBANKING_KEY_FILE, 600) and returns the
+    self-signed certificate (PEM) to paste into the Enable Banking application. Never replaces an existing key."""
+    path = settings.ENABLEBANKING_KEY_FILE
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            key = serialization.load_pem_private_key(f.read(), password=None)
+    else:
+        key = rsa.generate_private_key(public_exponent=65537, key_size=4096)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as f:
+            f.write(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                      serialization.NoEncryption()))
+    if not isinstance(key, rsa.RSAPrivateKey):
+        raise RuntimeError(f"{path} is not an RSA key")
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "wardo")])
+    now = datetime.now(UTC)
+    cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
+            .serial_number(x509.random_serial_number()).not_valid_before(now - timedelta(days=1))
+            .not_valid_after(now + timedelta(days=3650)).sign(key, hashes.SHA256()))
+    return cert.public_bytes(serialization.Encoding.PEM).decode()
+
+
 # --- authorization ------------------------------------------------------------------------------
 def auth_url() -> str:
-    asp = next((a for a in _api("GET", "/aspsps", {"country": settings.BANK_COUNTRY}).get("aspsps", [])
-                if a["name"].lower() == settings.BANK_ASPSP.lower()), None)
+    asp = next((a for a in _api("GET", "/aspsps", {"country": country()}).get("aspsps", [])
+                if a["name"].lower() == aspsp().lower()), None)
     if not asp:
-        raise RuntimeError(f"{settings.BANK_ASPSP} ({settings.BANK_COUNTRY}) not found at Enable Banking")
+        raise RuntimeError(f"{aspsp()} ({country()}) not found at Enable Banking")
     validity = min(int(asp.get("maximum_consent_validity") or 90 * 86400), 180 * 86400)
     until = datetime.now(UTC) + timedelta(seconds=validity - 3600)
     state = secrets.token_urlsafe(24)
     r = _api("POST", "/auth", body={
         "access": {"valid_until": until.isoformat(), "balances": True, "transactions": True},
-        "aspsp": {"name": asp["name"], "country": settings.BANK_COUNTRY}, "state": state, "redirect_url": settings.BANK_REDIRECT,
+        "aspsp": {"name": asp["name"], "country": country()}, "state": state, "redirect_url": redirect(),
         "psu_type": "personal", "language": settings.LANGUAGE})
     with db.conn() as c:
         db.sync_state.put(c, "bank", key="oauth_pending", value=json.dumps({"state": state, "at": _time.time()}))
@@ -119,10 +168,22 @@ def auth_url() -> str:
 CALLBACK_PATH = "/bank/callback"
 
 
+def redirect() -> str:
+    """Return address of the consent, declared in the Enable Banking application: BANK_REDIRECT, otherwise the relay
+    (https://getwardo.com/oauth/bank: the same for everyone, no address of your own needed)."""
+    return settings.BANK_REDIRECT or relay.address("bank")
+
+
+def pending_state() -> str | None:
+    with db.conn() as c:
+        pending = json.loads(db.sync_state.get(c, "bank", key="oauth_pending", default="{}") or "{}")
+    return pending.get("state")
+
+
 def redirect_paths() -> tuple[str, ...]:
     """Paths of the consent return: /bank/callback, and the path of BANK_REDIRECT when it uses another one (the
     address registered at Enable Banking is the one that counts)."""
-    own = urlparse(settings.BANK_REDIRECT).path.rstrip("/")
+    own = urlparse(redirect()).path.rstrip("/")
     return tuple(dict.fromkeys(p for p in (CALLBACK_PATH, own) if p))
 
 
@@ -152,15 +213,15 @@ def finish_auth(url_or_query: str) -> tuple[str, bool]:
     until = s.get("access", {}).get("valid_until")
     with db.tx() as c:  # new session and its accounts: all or nothing
         db.bank.replace_active_sessions(c)
-        db.bank.upsert_session(c, s["session_id"], aspsp=s.get("aspsp", {}).get("name", settings.BANK_ASPSP),
-                               country=s.get("aspsp", {}).get("country", settings.BANK_COUNTRY), valid_until=until)
+        db.bank.upsert_session(c, s["session_id"], aspsp=s.get("aspsp", {}).get("name", aspsp()),
+                               country=s.get("aspsp", {}).get("country", country()), valid_until=until)
         db.bank.deactivate_accounts(c)
         n = 0
         for a in s.get("accounts", []):
             ident = a.get("account_id") or {}
             iban = ident.get("iban") or (ident.get("other") or {}).get("identification")
             db.bank.upsert_account(c, a.get("identification_hash") or a["uid"], uid=a["uid"], session_id=s["session_id"],
-                                   aspsp=s.get("aspsp", {}).get("name", settings.BANK_ASPSP),
+                                   aspsp=s.get("aspsp", {}).get("name", aspsp()),
                                    name=a.get("name") or a.get("product") or a.get("details"), iban=iban, currency=a.get("currency"),
                                    product=a.get("product"))
             n += 1
@@ -168,7 +229,7 @@ def finish_auth(url_or_query: str) -> tuple[str, bool]:
         db.sync_state.delete(c, "bank", key="reminded")
     end = " " + t("until {until:%d/%m/%Y}", until=datetime.fromisoformat(until)) if until else ""
     return t("✅ {bank} connected ({n} account(s), read-only access{end}). I'm importing all the available history: "
-             "I'll let you know when it's done.", bank=settings.BANK_ASPSP, n=n, end=end), True
+             "I'll let you know when it's done.", bank=aspsp(), n=n, end=end), True
 
 
 def _amount(a: dict | None) -> Decimal | None:

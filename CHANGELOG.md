@@ -3,6 +3,24 @@
 All notable changes to Wardo. Versions follow [semantic versioning](https://semver.org); until 1.0, a minor
 version may need a step described here.
 
+## 0.2.0 (2026-12-09)
+
+- One-line install (`install.sh`) and `./wardo setup`: questions one at a time, each key tested as it is pasted,
+  `.env` written for you; `./wardo setup google|bank|voice` for the optional services.
+- Telegram pairing with a link: no chat id to look up (`TELEGRAM_CHAT_ID` becomes optional).
+- History loaded at the first start (`HISTORY_DAYS`, two years by default): estimated cost announced first, pause
+  button, `/history`. An instance whose history was loaded by hand is left alone.
+- `/connect`: what is connected and the next step for each service.
+- `./wardo bank-key` creates the Enable Banking key and prints its certificate.
+- Google from Telegram: `/connect` guides the creation of your Google client step by step; you send the JSON file
+  Google gives you to the bot (removed from the chat once read).
+- Return relay of the authorizations (`relay/`, `https://getwardo.com/oauth`, `OAUTH_RELAY`): Google and the bank
+  come back to it and Wardo fetches the return, so nothing has to be pasted and no address of your own is needed
+  for the bank. It only sees a code useless without your secrets. Existing setups keep their return addresses.
+- Bank from Telegram: `/connect` > Set up my bank sends the certificate and the steps, checks the application ID
+  you send back, then country and bank are picked with buttons (bank searched by name). Values in `.env` still win.
+- A wrong Telegram token gives one clear log line instead of a traceback every 10 seconds.
+
 ## 0.1.1 (2026-12-07)
 
 - Image for ARM64 servers too (`linux/arm64`), checked natively in CI.

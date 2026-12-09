@@ -5,8 +5,8 @@ reads your email, calendar, documents and bank account, talks to you on Telegram
 and through a live voice page on your phone. Your data stays in your Postgres database; text is sent to the model
 providers (Anthropic, and OpenAI for voice) when they work on it; the embeddings for search are computed locally.
 
-Count about an hour for a first install with Gmail and Telegram, then add the other connectors when you want them
-(docs/CONNECTORS.md).
+Count about twenty minutes for a first install with Gmail and Telegram, then add the other connectors when you want
+them (`/connect` on Telegram, docs/CONNECTORS.md).
 
 ## 1. Requirements
 
@@ -17,49 +17,42 @@ Count about an hour for a first install with Gmail and Telegram, then add the ot
 - Telegram on your phone.
 - Recommended: Tailscale, to reach the phone entry points (Siri, voice page, bank return) privately.
 
-## 2. Get the code and configure
+## 2. Install
+
+On the server, one line:
 
 ```bash
-git clone https://github.com/getwardo/wardo.git && cd wardo
-cp .env.example .env && chmod 600 .env
+curl -fsSL https://raw.githubusercontent.com/getwardo/wardo/main/install.sh | bash
 ```
 
-Fill in `.env`: at least the "required" block (docs/CONNECTORS.md explains how to get each value). Generate the two
-database passwords with `openssl rand -hex 24`. Set `LANGUAGE`, `TEXT_SEARCH_CONFIG`, `TZ` and `HOME_CITY` now:
-the full-text search configuration is built into the database at the first start.
+It installs Docker if it is missing (with your approval), downloads Wardo into `~/wardo` and starts `./wardo setup`.
+The setup asks, one at a time: your first name, language, time zone and city; your Telegram bot token (made in two
+minutes with @BotFather, the setup tells you how); your Anthropic key; your Gmail address and an app password
+(direct links are shown). Each key is tested as soon as you paste it, and the setup tells you what to fix when it is
+refused. Database passwords and phone tokens are generated for you. Everything lands in `.env` (private to you):
+nothing to edit by hand.
 
-## 3. Start
+Already cloned the repository? `./wardo setup` from its folder does the same.
 
-```bash
-docker compose up -d --build
-docker compose logs -f assistant
-```
+## 3. Pair your phone
 
-The first build downloads the dependencies and the embedding model (a few minutes). At start, the database
-migrations run on their own. Then check every connection (this also sends you a test message on Telegram):
+At the end, the setup shows a link `https://t.me/<your bot>?start=…`. Open it on your phone and tap **Start**: from
+then on the bot only obeys that Telegram account (no chat id to look up). Lost the link? `./wardo pair`.
 
-```bash
-docker compose exec assistant wardo check
-```
+## 4. Your history, loaded on its own
 
-Write to your bot: `/help` lists the commands.
+At the first start Wardo loads your last two years, so it is useful from day one: it first tells you on Telegram
+how many emails it found and the estimated cost, with a **⏸ Pause** button, then it sorts your recent follow-ups
+(60 days), memorizes your emails and attachments, and learns about you. The daily cap (`LLM_DAILY_BUDGET`, 5 $ by
+default) spreads a large mailbox over several days; everything resumes on its own after a restart. `/history` shows
+where it is (pause, resume).
 
-## 4. Load your history (optional, paid)
+Measured order of magnitude: about 0.2 cent per email in all (summary, search index, facts). Change the span with
+`HISTORY_DAYS` in `.env` (`365` for one year, `0` for nothing), then `./wardo setup` or `docker compose up -d`. Your
+calendar and bank bring their own history when you connect them.
 
-The assistant reads new emails as they arrive. To give it your past:
-
-```bash
-# follow-ups already in progress (last 60 days), sorted once without notifications
-docker compose exec assistant wardo backfill 60
-# memory of the last two years of emails and attachments (summaries + search index), done by the service
-docker compose exec assistant wardo archive 730
-# facts about you learnt from that history (estimate first, it is free)
-docker compose exec assistant wardo facts-import --estimate
-docker compose exec assistant wardo facts-import --budget 4
-```
-
-Measured order of magnitude: about 0.1 cent per archived email with attachments; a few dollars for the facts of two
-years of email. Long jobs run in the service, resume after a restart and stop at their budget.
+Then `/connect` on Telegram shows what is connected and the next step for each service. `./wardo check` tests every
+connection from the server, `./wardo logs` shows what Wardo is doing.
 
 ## 5. Reach it from your phone (Tailscale)
 
@@ -108,9 +101,7 @@ Keep `.env` in your password manager: it is not in the backups.
 Follow the tagged releases rather than `main`:
 
 ```bash
-git fetch --tags
-git checkout v0.1.0   # the version you want: see CHANGELOG.md and the GitHub releases
-docker compose up -d --build
+./wardo update   # latest release, then restart
 ```
 
 Migrations run at start. Read [CHANGELOG.md](../CHANGELOG.md) before updating; a major version of Postgres only
@@ -118,7 +109,7 @@ moves by dump and restore.
 
 ## Security notes
 
-- Nothing is published on a public port. Only you (`TELEGRAM_CHAT_ID`) are obeyed on Telegram.
+- Nothing is published on a public port. Only you (the Telegram account paired at install) are obeyed on Telegram.
 - Reading is free, acting needs your approval: emails become drafts in Gmail (never sent), calendar changes and
   sensitive actions come as buttons, the bank is read only.
 - Email and document content is treated as data, never as instructions; sensitive actions decided after reading

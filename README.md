@@ -23,7 +23,7 @@
 
 <p align="center">
   <br />
-  <a href="docs/INSTALL.md"><strong>Install it in an hour »</strong></a>
+  <a href="docs/INSTALL.md"><strong>Install it in twenty minutes »</strong></a>
   <br />
   <br />
   <a href="docs/CONNECTORS.md">Connectors</a>
@@ -77,19 +77,16 @@
 
 ## 🚀 Quick start
 
-You need a Linux server (x86-64 or ARM64) with Docker, an Anthropic API key, a Gmail account and Telegram.
+You need a Linux server (x86-64 or ARM64), an Anthropic API key, a Gmail account and Telegram. On the server:
 
 ```bash
-git clone https://github.com/getwardo/wardo.git && cd wardo
-cp .env.example .env && chmod 600 .env   # fill in the "required" block
-docker compose up -d --build
-docker compose exec assistant wardo check
+curl -fsSL https://raw.githubusercontent.com/getwardo/wardo/main/install.sh | bash
 ```
 
-`check` tests every connection and sends you a test message on Telegram (IMAP must be enabled in your Gmail
-settings). Then say `/help` to your bot. Then add your calendar, Drive, bank or voice when you want:
-[docs/CONNECTORS.md](docs/CONNECTORS.md). Full guide, from loading your history to backups:
-[docs/INSTALL.md](docs/INSTALL.md).
+It installs Docker if needed, then asks its questions one at a time and tests each key as you paste it: nothing to
+edit by hand. At the end, open the Telegram link it shows: your bot now only answers you. Wardo then loads your
+last two years of email on its own (the estimated cost comes first, with a pause button), and `/connect` adds your
+calendar, Drive, bank and voice. Full guide: [docs/INSTALL.md](docs/INSTALL.md).
 
 ## 💸 What it costs
 
@@ -99,6 +96,7 @@ about six cents, and a daily cap stops background work before it gets expensive.
 ## 🧭 Roadmap
 
 - [ ] Stripe and Shopify, and a morning call that sums up all your businesses
+- [x] Guided setup, Telegram pairing, history loaded at the first start
 - [ ] One-click connections for every service
 - [ ] Hosted version, for those who don't want to run a server
 - [ ] More languages (English and French today)

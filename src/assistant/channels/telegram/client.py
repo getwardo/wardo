@@ -6,6 +6,7 @@ import logging
 import httpx
 
 from ...settings import settings
+from . import owner
 from .format import to_html
 
 log = logging.getLogger(__name__)
@@ -24,11 +25,22 @@ def api(method: str, **params):
     return data["result"]
 
 
+class NotPaired(RuntimeError):
+    """Nobody is paired yet (see owner.py): there is nobody to send to."""
+
+
+def _owner() -> int:
+    cid = owner.chat_id()
+    if not cid:
+        raise NotPaired("Telegram: no owner yet (open the pairing link given by `wardo pair`)")
+    return cid
+
+
 def send(text: str, markup=None, reply_to: int | None = None, silent: bool = False) -> int:
     """silent: without ringing (the message still arrives). The text is formatted (to_html); if Telegram
     rejects the HTML, it is sent as is."""
     text = text[:4000]
-    params = {"chat_id": settings.TELEGRAM_CHAT_ID, "text": to_html(text), "parse_mode": "HTML",
+    params = {"chat_id": _owner(), "text": to_html(text), "parse_mode": "HTML",
               "disable_web_page_preview": True, "disable_notification": silent}
     if markup:
         params["reply_markup"] = markup
@@ -57,7 +69,7 @@ def close_buttons(message_id: int, status: str, original: dict):
     text = original.get("text", "")
     extra = {"entities": original["entities"]} if original.get("entities") and len(text) <= 3800 else {}
     try:
-        api("editMessageText", chat_id=settings.TELEGRAM_CHAT_ID, message_id=message_id,
+        api("editMessageText", chat_id=_owner(), message_id=message_id,
             text=f"{text[:3800]}\n\n→ {status}", disable_web_page_preview=True, **extra)
     except Exception:
         log.exception("editMessageText")
@@ -77,7 +89,7 @@ def download(file_id: str) -> tuple[bytes, str]:
 
 
 def send_document(filename: str, content: bytes, caption: str = "", silent: bool = False) -> int:
-    r = _http.post(_url("sendDocument"), data={"chat_id": settings.TELEGRAM_CHAT_ID, "caption": caption[:1000],
+    r = _http.post(_url("sendDocument"), data={"chat_id": _owner(), "caption": caption[:1000],
                                        "disable_notification": str(silent).lower()},
                    files={"document": (filename, content)})
     data = r.json()

@@ -381,7 +381,7 @@
       <svg class="motif" aria-hidden="true"><use href="#i-wmark"/></svg>
       <div>
         <h3>Ready to get started?</h3>
-        <p>About an hour from an empty server to your first morning review.</p>
+        <p>About twenty minutes from an empty server to your first answer.</p>
       </div>
       <a class="btn btn-lg" href="#start">Get started for free</a>
     </div>
@@ -431,25 +431,25 @@
   <div class="wrap install">
     <div>
       <p class="eyebrow">Get started</p>
-      <h2>Running in an hour</h2>
-      <p class="sub">You need a Linux server with Docker, an Anthropic API key, a Gmail account and Telegram.
-        Calendar, Drive, bank and voice can come later.</p>
+      <h2>Running in twenty minutes</h2>
+      <p class="sub">You need a Linux server, an Anthropic API key, a Gmail account and Telegram.
+        Calendar, Drive, bank and voice can come later, from Telegram.</p>
       <ol class="steps">
-        <li><span>1</span><div><b>Clone and configure.</b> Fill in the required block of <code>.env</code>.</div></li>
-        <li><span>2</span><div><b>Start it.</b> One Docker Compose command, Postgres included.</div></li>
-        <li><span>3</span><div><b>Say hello.</b> <code>wardo check</code> tests every connection and messages you on Telegram.</div></li>
+        <li><span>1</span><div><b>Paste one line.</b> It installs Docker if needed and downloads Wardo.</div></li>
+        <li><span>2</span><div><b>Answer the questions.</b> Each key is tested as you paste it. Nothing to edit by hand.</div></li>
+        <li><span>3</span><div><b>Tap the Telegram link.</b> Your bot now answers only you, and loads your last two years.</div></li>
       </ol>
       <a class="btn" href="https://github.com/getwardo/wardo/blob/main/docs/INSTALL.md">Read the install guide</a>
     </div>
     <div class="window term">
       <div class="win-bar" aria-hidden="true"><span>~/wardo</span></div>
 <pre aria-label="Quick start commands"><code><span class="c"># on your server</span>
-<span class="p">$</span> git clone https://github.com/getwardo/wardo.git
-<span class="p">$</span> cd wardo
-<span class="p">$</span> cp .env.example .env &amp;&amp; chmod 600 .env
-<span class="p">$</span> docker compose up -d --build
-<span class="p">$</span> docker compose exec assistant wardo check
-<span class="ok">✓</span> Gmail   <span class="ok">✓</span> Claude   <span class="ok">✓</span> Telegram: test message sent</code></pre>
+<span class="p">$</span> curl -fsSL https://raw.githubusercontent.com/getwardo/wardo/main/install.sh | bash
+Bot token: <span class="ok">✓</span> bot @my_wardo_bot
+Anthropic API key: <span class="ok">✓</span> key accepted
+App password: <span class="ok">✓</span> mailbox opened
+Open this link on your phone, then tap Start:
+https://t.me/my_wardo_bot?start=…</code></pre>
     </div>
   </div>
 </section>
@@ -489,7 +489,7 @@
       <details>
         <summary>What do I need to run it?</summary>
         <p>A Linux server (x86-64 or ARM64) with Docker, an Anthropic API key, a Gmail account and a Telegram bot. The
-          install guide takes you from an empty server to your first message in about an hour.</p>
+          install guide takes you from an empty server to your first message in about twenty minutes.</p>
       </details>
       <details>
         <summary>Does it work with Outlook or iCloud?</summary>

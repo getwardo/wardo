@@ -29,8 +29,9 @@ they use each other: memory calls the model (transcription, document summaries),
 memory. Checked by `tests/test_import_rules.py` (analysis of every module's imports):
 - a feature only sees `channels.base` from `channels`, never a concrete channel; `channels.base` imports no channel
   (it counts in the features layer);
-- a connector does not import another connector, except `connectors.base` and `connectors.google` (OAuth shared by
-  the calendar and the Drive); only the registry imports them all;
+- a connector does not import another connector, except `connectors.base`, `connectors.relay` (return relay of the
+  authorizations) and `connectors.google` (OAuth shared by the calendar and the Drive); only the registry imports
+  them all;
 - no import inside a function, except heavy dependencies loaded on demand (pypdf, PIL, docx, openpyxl, fastembed,
   jwt) and `__main__`, which only loads `cli` for real commands (the healthcheck only reads the settings);
 - no cycle: a layer only imports the layers **below** it, so there is never an import inside a function to work

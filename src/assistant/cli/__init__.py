@@ -34,6 +34,12 @@ def parser() -> argparse.ArgumentParser:
         return sp
 
     cmd("run", commands.run, "the service (Telegram, scheduler, HTTP server); default command")
+    sp = cmd("setup", commands.setup, "interactive setup: questions, keys tested, answers written into .env "
+                                      "(run it with ./wardo setup)")
+    sp.add_argument("section", nargs="?", default="core", choices=["core", "google", "bank", "voice"])
+    sp.add_argument("--env", default="/setup/.env", help="the .env file to fill in")
+    cmd("pair", commands.pair, "Telegram pairing link (who the assistant obeys)")
+    cmd("bank-key", commands.bank_key, "key for Enable Banking: created once in the data volume, certificate printed")
     cmd("health", commands.health, "Docker healthcheck: is the scheduler running? (exit code 0 or 1)")
     cmd("check", commands.check, "tests the connections (Postgres, Gmail, model, Google, bank, flights, parcels, "
                                  "Telegram); sends a test message on Telegram")

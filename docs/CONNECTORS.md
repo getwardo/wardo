@@ -1,24 +1,25 @@
 # Connectors: how to set up each service
 
-Every value goes in `.env`, then `docker compose up -d` (the service restarts with it) and
-`docker compose exec assistant wardo check`. Only Gmail, Telegram and Anthropic are required.
+`./wardo setup` asks for the required ones (Telegram, Anthropic, Gmail); `./wardo setup google`, `./wardo setup bank`
+and `./wardo setup voice` add the others, test what can be tested and restart Wardo. On Telegram, `/connect` shows
+what is connected and what comes next. Every value lands in `.env`: you can also edit it by hand, then
+`docker compose up -d`.
 
 ## Telegram (required)
 
-1. In Telegram, talk to **@BotFather**: `/newbot`, choose a name; copy the token into `TELEGRAM_BOT_TOKEN`.
-2. Your chat id: send any message to your new bot, then open
-   `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser and copy `message.chat.id` into
-   `TELEGRAM_CHAT_ID` (do this before starting the assistant, which reads the updates itself afterwards).
+1. In Telegram, talk to **@BotFather**: `/newbot`, choose a name; paste the token when `./wardo setup` asks for it.
+2. Open the link the setup shows at the end (`./wardo pair` shows it again) and tap **Start**: your account becomes
+   the owner. (Alternative: set `TELEGRAM_CHAT_ID` yourself.)
 3. Only that chat is obeyed: messages and button clicks from anyone else are ignored.
 
 Use a bot of its own for the assistant: no other program may read its updates.
 
 ## Gmail (required)
 
-1. Turn on 2-step verification on the Google account.
-2. Google account > Security > App passwords: create one ("Mail"); copy it into `GMAIL_APP_PASSWORD`, and the
-   address into `GMAIL_USER`.
-3. IMAP must be allowed (Gmail settings > Forwarding and POP/IMAP).
+1. Turn on 2-step verification: https://myaccount.google.com/signinoptions/two-step-verification
+2. Create an app password named "Wardo": https://myaccount.google.com/apppasswords (16 letters).
+3. IMAP must be allowed (Gmail settings > See all settings > Forwarding and POP/IMAP).
+4. `./wardo setup` asks for the address and the app password and checks them right away.
 
 The assistant reads with `BODY.PEEK` (nothing is marked as read) and skips promotions, social, forums and spam. Its
 only write is creating and deleting its own drafts: it never sends an email. Revoke: delete the app password.
@@ -33,13 +34,20 @@ claude.ai subscription. Models: `MODEL_TRIAGE` (Haiku by default) and `MODEL_WRI
 The assistant reads your calendars (two years back, 13 months ahead), proposes changes through buttons, and can
 index chosen Drive folders.
 
+The easy way: on Telegram, `/connect` > **Set up Google**. The assistant gives you each step with a direct link; at
+the end you send it the JSON file Google gives you, then you tap the authorization link. Google comes back to the
+return relay (`https://getwardo.com/oauth/google`, see relay/README.md), the assistant fetches the return and
+confirms on Telegram: nothing to paste, no address of your own needed. By hand:
+
 1. On console.cloud.google.com, create a project; enable the **Google Calendar API** and the **Google Drive API**.
 2. OAuth consent screen: type External, add yourself, then **publish it to production** (in testing mode the
    authorization expires after 7 days). Google will show an "unverified app" warning to you only: it is your own
    app.
-3. Credentials > Create OAuth client ID > **Desktop app**; copy the id and secret into `GOOGLE_CLIENT_ID` and
-   `GOOGLE_CLIENT_SECRET`, restart.
-4. In Telegram, send `/google`, open the link, accept. Your browser then tries to open
+3. Clients > Create client > **Web application**, authorized redirect URI `https://getwardo.com/oauth/google`, then
+   Download JSON, and send that file to the bot (or paste its content into `./wardo setup google`).
+4. In Telegram, open the authorization link, accept: the bot confirms. Without the relay (`OAUTH_RELAY=` empty),
+   use a **Desktop app** client instead: Google then lands on a page `http://127.0.0.1:8765/?code=...` that does not
+   load; paste that address to the bot. Your browser then tries to open
    `http://127.0.0.1:8765/?code=...` and fails: that is expected. Copy that whole address and paste it to the bot
    (it is intercepted and never sent to the model). The refresh token is kept in `/data/google_token.json`.
 5. Drive scope (nothing is imported before): see what is there, then choose folders.
@@ -59,22 +67,20 @@ Revoke: myaccount.google.com/permissions.
 Through **Enable Banking** (PSD2 aggregator; free for your own accounts). The assistant only reads balances and
 transactions: no payment endpoint is ever called.
 
+The easy way: on Telegram, `/connect` > **Set up my bank**. The assistant creates its key and sends you the
+certificate as a file, with each step on Enable Banking; you send back the application ID (checked right away),
+link your accounts in their panel, then pick your country and your bank with buttons, and approve in your bank's
+app. Nothing to type on the server. By hand:
+
 1. Create an account on enablebanking.com and an application in production, "restricted" mode (your own accounts).
-2. Key: generate a key pair on the server and upload the certificate to the application:
+2. Key: `./wardo bank-key` creates it in the data volume (once) and prints the certificate to paste into the
+   application.
 
-   ```bash
-   openssl req -x509 -newkey rsa:4096 -nodes -days 3650 -subj "/CN=assistant" \
-     -keyout enablebanking.pem -out enablebanking.crt
-   docker compose run --rm -T --entrypoint sh assistant \
-     -c 'umask 077 && cat > /data/enablebanking.pem' < enablebanking.pem && shred -u enablebanking.pem
-   ```
-
-3. Declare the return address `https://<host>:8443/bank/callback` (see docs/INSTALL.md, Tailscale) in the
-   application, and link your bank accounts in the Control Panel (in restricted mode only linked accounts can be
-   read).
-4. `.env`: `ENABLEBANKING_APP_ID`, `BANK_ASPSP` (bank name as listed by Enable Banking), `BANK_COUNTRY` (e.g. FR),
-   `BANK_REDIRECT` (the return address above). Restart.
-5. In Telegram: `/bank connect`, open the link, approve in your bank's app. The consent lasts 180 days; you are
+3. Declare the return address `https://getwardo.com/oauth/bank` (the relay: the assistant fetches the return) in
+   the application, and link your bank accounts in the Control Panel (in restricted mode only linked accounts can be
+   read). Without the relay: `https://<host>:8443/bank/callback` through Tailscale, in `BANK_REDIRECT`.
+4. `./wardo setup bank`: application id, bank name as listed by Enable Banking, country, return address.
+5. In Telegram: `/connect` > **Connect my bank**, open the link, approve in your bank's app. The consent lasts 180 days; you are
    reminded before it expires.
 
 Statements are read 4 times a day (`BANK_HOURS`, within PSD2 quotas). Categories are learnt per counterparty and

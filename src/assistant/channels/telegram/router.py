@@ -1,7 +1,8 @@
 """Telegram, incoming side: long polling (`loop`), then routing of messages and clicks.
 
 Order, for each update:
-1. only the user is obeyed: a message must come from `TELEGRAM_CHAT_ID` (chat.id AND from.id), a click from from.id;
+1. only the user is obeyed: a message must come from the owner (`TELEGRAM_CHAT_ID`, or the chat paired with a code:
+   owner.py) (chat.id AND from.id), a click from from.id; before the pairing, only `/start <code>` is read;
 2. a voice message is transcribed then handled as a text; a photo goes to the feature that handles them
    (commands.PHOTO: screenshot of a post to comment on);
 3. a reply (text or voice) to a message that carries a declared object (commands.REPLIES: post draft) goes to
@@ -23,7 +24,7 @@ from ...features.conversation import brain
 from ...i18n import t
 from ...settings import settings
 from ..base import Button, Command
-from . import client
+from . import client, owner
 from .outbox import deliver, send
 
 log = logging.getLogger(__name__)
@@ -32,6 +33,8 @@ def help_text() -> str:
     """The /help text, in the user's language."""
     return t(
         "Commands:\n"
+        "/connect — your connections: calendar, documents, bank, voice\n"
+        "/history — loading of your past emails (pause, resume)\n"
         "/followups — open follow-ups\n"
         "/tasks — open tasks\n"
         "/agenda — the next 30 days (Google Calendar + flights, trains, hotels, appointments taken from "
@@ -51,7 +54,7 @@ def help_text() -> str:
         "search.\n"
         "✈️📦 I watch your flights (delay, gate) and your parcels (delivery) taken from emails; ask me “where "
         "is my parcel?”.\n"
-        "🎙 You can also send me a voice message, or talk to me from the iPhone: “Hey Siri, {name}”.", name=settings.ASSISTANT_NAME)
+        "🎙 You can also send me a voice message, or talk to me from your phone: “Hey Siri, {name}”.", name=settings.ASSISTANT_NAME)
 
 
 def _help(args: list[str]) -> None:
@@ -86,7 +89,8 @@ class TelegramClick:
 
 
 def handle_callback(cb: dict):
-    if cb["from"]["id"] != settings.TELEGRAM_CHAT_ID:
+    me = owner.chat_id()
+    if not me or cb["from"]["id"] != me:
         return
     click = TelegramClick(cb)
     data, mid = click.data, click.message_id
@@ -123,7 +127,7 @@ def handle_voice(m: dict):
     if seconds > stt.MAX_SECONDS or (media.get("file_size") or 0) > 20_000_000:
         send(t("🎙 Voice message too long for me (10 min at most)."), reply_to=m["message_id"])
         return
-    client.api("sendChatAction", chat_id=settings.TELEGRAM_CHAT_ID, action="typing")
+    client.api("sendChatAction", chat_id=owner.chat_id(), action="typing")
     audio, name = client.download(media["file_id"])
     if name.endswith(".oga"):  # extension of Telegram voice messages (Opus): the API expects .ogg
         name = name[:-4] + ".ogg"
@@ -145,7 +149,7 @@ def handle_reply(reply_to: dict | None, text: str) -> bool:
         tracked = db.tg_messages.get(c, reply_to["message_id"]) or {}
     for r in commands.REPLIES:
         if tracked.get("ref_kind") == r.kind and tracked.get("ref_id"):
-            client.api("sendChatAction", chat_id=settings.TELEGRAM_CHAT_ID, action="typing")
+            client.api("sendChatAction", chat_id=owner.chat_id(), action="typing")
             r.run(tracked["ref_id"], text)
             return True
     return False
@@ -156,13 +160,38 @@ def handle_photo(m: dict):
     if commands.PHOTO is None:
         send(t("📷 I don't know what to do with a photo yet."), reply_to=m["message_id"])
         return
-    client.api("sendChatAction", chat_id=settings.TELEGRAM_CHAT_ID, action="typing")
+    client.api("sendChatAction", chat_id=owner.chat_id(), action="typing")
     data, _ = client.download(m["photo"][-1]["file_id"])
     commands.PHOTO.run(data, "image/jpeg", (m.get("caption") or "").strip())
 
 
+def handle_document(m: dict):
+    """File received: to the first feature that takes it (commands.DOCUMENTS: Google client file). A file that
+    holds a secret is removed from the chat once read."""
+    doc = m["document"]
+    name = doc.get("file_name") or ""
+    if (doc.get("file_size") or 0) > 1_000_000:
+        send(t("📎 This file is too big for me."), reply_to=m["message_id"])
+        return
+    raw, _ = client.download(doc["file_id"])
+    for handler in commands.DOCUMENTS:
+        if handler(raw, name):
+            try:
+                client.api("deleteMessage", chat_id=owner.chat_id(), message_id=m["message_id"])
+            except Exception:
+                log.warning("could not remove the file from the chat")
+            return
+    send(t("📎 I don't know what to do with this file yet."), reply_to=m["message_id"])
+
+
 def handle_message(m: dict):
-    if m.get("chat", {}).get("id") != settings.TELEGRAM_CHAT_ID or m.get("from", {}).get("id") != settings.TELEGRAM_CHAT_ID:
+    if owner.try_pair(m):
+        welcome_next = t("Tap /connect to link your calendar, documents, bank and voice. /help lists everything I can do.")
+        send(t("👋 Hi {name}, I'm {assistant}: from now on I only obey you, here.\n\n{help}",
+               name=settings.OWNER_NAME, assistant=settings.ASSISTANT_NAME, help=welcome_next))
+        return
+    me = owner.chat_id()
+    if not me or m.get("chat", {}).get("id") != me or m.get("from", {}).get("id") != me:
         return
     if m.get("voice") or m.get("audio") or m.get("video_note"):
         try:
@@ -170,6 +199,13 @@ def handle_message(m: dict):
         except Exception as e:
             log.exception("voice message")
             send(t("⚠️ Voice message not handled: {error}", error=e), reply_to=m.get("message_id"))
+        return
+    if m.get("document"):
+        try:
+            handle_document(m)
+        except Exception as e:
+            log.exception("document")
+            send(t("⚠️ File not handled: {error}", error=e), reply_to=m.get("message_id"))
         return
     if m.get("photo"):
         try:
@@ -188,7 +224,7 @@ def handle_message(m: dict):
                     return
             if handle_reply(m.get("reply_to_message"), text):
                 return
-            client.api("sendChatAction", chat_id=settings.TELEGRAM_CHAT_ID, action="typing")
+            client.api("sendChatAction", chat_id=owner.chat_id(), action="typing")
             deliver(brain.converse(text, m.get("reply_to_message")))
         elif cmd in COMMANDS:
             COMMANDS[cmd].run(text.split()[1:])
@@ -201,6 +237,12 @@ def loop():
     """Long polling (getUpdates); the offset is kept in the database (sync_state telegram/offset)."""
     with db.conn() as c:
         offset = db.sync_state.get(c, "telegram", key="offset")
+    if not owner.paired():
+        try:
+            log.warning("Telegram: nobody paired yet. Open this link on your phone: %s",
+                        owner.pairing_link(client.api("getMe")["username"]))
+        except Exception as e:
+            log.warning("Telegram: nobody paired yet (%s)", e)
     while True:
         try:
             for u in client.updates(int(offset) if offset else None):
@@ -211,6 +253,11 @@ def loop():
                     handle_callback(u["callback_query"])
                 elif "message" in u:
                     handle_message(u["message"])
-        except Exception:
+        except Exception as e:
+            if "Unauthorized" in str(e) or "Not Found" in str(e):  # wrong token: one clear line, not a traceback
+                log.error("Telegram refuses the bot token: check TELEGRAM_BOT_TOKEN in %s (from @BotFather), "
+                          "then restart. Retrying in 5 min.", settings.ENV_FILE)
+                time.sleep(300)
+                continue
             log.exception("telegram loop")
             time.sleep(10)

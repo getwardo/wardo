@@ -12,6 +12,7 @@ from decimal import Decimal
 
 from .. import clock, db
 from ..channels.base import Button, Click, Command, Intercept, Message, kb, notify
+from ..connectors import relay
 from ..connectors.bank import client as bank
 from ..connectors.bank.common import EXCLUDED, NON_COURANT, category_label, eur, norm
 from ..connectors.base import Alert
@@ -35,7 +36,7 @@ def _initial_import():
     try:
         st = bank.sync(on_alert, full=True)
         notify(Message(t("🏦 {bank} import finished: {accounts} account(s), {new} transactions ",
-                         bank=settings.BANK_ASPSP, accounts=st["accounts"], new=st["new"])
+                         bank=bank.aspsp(), accounts=st["accounts"], new=st["new"])
                        + (t("since {since:%d/%m/%Y}", since=st["since"]) if st.get("since") else "") + ".\n"
                        + accounts_text() + "\n\n" + t("I check your accounts 4 times a day; /bank for details.")))
     except Exception as e:
@@ -43,7 +44,7 @@ def _initial_import():
         with suppress(Exception):
             notify(Message(t("⚠️ {bank} import interrupted ({error}). I'll try again at the next check (over the "
                              "last 90 days only if the 5-minute window has passed).",
-                             bank=settings.BANK_ASPSP, error=f"{type(e).__name__}: {e}")))
+                             bank=bank.aspsp(), error=f"{type(e).__name__}: {e}")))
 
 
 def on_alert(a: Alert) -> None:
@@ -54,14 +55,14 @@ def on_alert(a: Alert) -> None:
         low_balance_check()
     elif a.kind == "gone":
         notify(Message(t("🏦 Access to {bank} has expired or been withdrawn: I no longer check your accounts (the "
-                         "history is kept). To resume: /bank connect.", bank=settings.BANK_ASPSP)))
+                         "history is kept). To resume: /bank connect.", bank=bank.aspsp())))
     elif a.kind == "expiring":
         stage, until = a.data["stage"], a.data["valid_until"]
         local = until.astimezone(settings.TZ)
         when = t("today") if stage == 0 else t("on {day} at {time}", day=f"{local:%d/%m}", time=f"{local:%H:%M}")
         notify(Message(t("🏦 Your {bank} access expires {when} (180-day rule). To renew it (2 min, approval in the "
                          "bank's app): /bank connect. Nothing is lost otherwise: I just stop checking.",
-                         bank=settings.BANK_ASPSP, when=when)))
+                         bank=bank.aspsp(), when=when)))
 
 
 # --- alerts -------------------------------------------------------------------------------------
@@ -223,9 +224,8 @@ def by_category(c, start: date, end: date) -> list[dict]:
 
 def overview() -> str:
     """/bank"""
-    if not bank.configured():
-        return t("The bank is not configured: ENABLEBANKING_APP_ID is missing in {env_file} or the key "
-                 "{key_file} (see docs/CONNECTORS.md).", env_file=settings.ENV_FILE, key_file=settings.ENABLEBANKING_KEY_FILE)
+    if not bank.ready():
+        return t("The bank is not set up yet: /connect → “Set up my bank”, I guide you (about 10 minutes, once).")
     with db.conn() as c:
         sess = bank._session(c)
         last = db.sync_state.get(c, "bank", key="last_sync")
@@ -233,8 +233,8 @@ def overview() -> str:
         cats = by_category(c, start, end)
     if not sess:
         return t("🏦 {bank} is not connected (or the access has expired). /bank connect to link it.",
-                 bank=settings.BANK_ASPSP)
-    out = [f"🏦 {settings.BANK_ASPSP}\n" + accounts_text()]
+                 bank=bank.aspsp())
+    out = [f"🏦 {bank.aspsp()}\n" + accounts_text()]
     spent = sum(-r["total"] for r in cats if r["total"] < 0 and r["category"] not in NON_COURANT)
     if cats:
         out.append(t("This month (as of {today:%d/%m}): {spent} € of everyday spending", today=clock.home_today(),
@@ -295,7 +295,7 @@ def context_line() -> str | None:
     with db.conn() as c:
         if not bank._session(c):
             return None
-    return (f"Bank ({settings.BANK_ASPSP}, read only; transactions: tools search_transactions / bank_summary):\n"
+    return (f"Bank ({bank.aspsp()}, read only; transactions: tools search_transactions / bank_summary):\n"
             + accounts_text())
 
 
@@ -347,18 +347,39 @@ def summary(date_from: str, date_to: str) -> str:
 CONNECT_WORDS = ("connect", "connection", "renew", "connecter", "connexion", "renouveler")
 
 
+def connected() -> bool:
+    """A bank consent is active."""
+    with db.conn() as c:
+        return db.bank.active_session(c) is not None
+
+
+def start_connect() -> None:
+    """Sends the consent link (/bank connect, /connect button)."""
+    if not bank.ready():
+        notify(Message(overview()))
+        return
+    url = bank.auth_url()
+    redirect = bank.redirect()
+    if relay.handles(redirect):
+        notify(Message(t("Open this link on your phone and approve in your bank's app ({bank}: read-only access, up "
+                         "to 180 days). I'll confirm here and import your history.", bank=bank.aspsp())
+                       + "\n\n" + url))
+        state = bank.pending_state()
+        if state:
+            relay.wait(state, redirect, lambda s: bank.pending_state() == s, _bank_return)
+        return
+    notify(Message(t("1. Open this link on your phone and approve in your bank's app ({bank}: read-only access, "
+                     "up to 180 days).\n"
+                     "2. You come back to a “connected” page: that's it. If it doesn't show up, copy its full "
+                     "address and paste it here, quickly (valid 30 min; some banks only give the full history in "
+                     "the first minutes).", bank=bank.aspsp())
+                   + "\n\n" + url))
+
+
 def _cmd_bank(args: list[str]) -> None:
     arg = args[0].lower() if args else ""
     if arg in CONNECT_WORDS:
-        if not bank.configured():
-            notify(Message(overview()))
-        else:
-            notify(Message(t("1. Open this link on the iPhone (Tailscale connected) and approve in the {bank} app "
-                             "(read-only access to your personal account, 180 days).\n"
-                             "2. You come back to a “connected” page: that's it. If it doesn't show up, copy its "
-                             "full address and paste it here (valid 30 min; be quick: the full history is only "
-                             "readable for 5 minutes after your approval).", bank=settings.BANK_ASPSP)
-                           + "\n\n" + bank.auth_url()))
+        start_connect()
     else:
         notify(Message(overview()))
 

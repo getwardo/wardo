@@ -98,9 +98,6 @@ MESSAGES = {
     "With: {attendees}": "Avec : {attendees}",
     "(answer it in Google Calendar; ask me if it overlaps with anything)":
         "(réponds-y dans Google Agenda ; demande-moi si ça chevauche quelque chose)",
-    "Google is not configured: GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET are missing from {env_file} (see docs/CONNECTORS.md).":
-        "Google n'est pas configuré : il manque GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET dans {env_file} "
-        "(voir docs/CONNECTORS.md).",
     "1. Open this link and allow access (on the “Google hasn't verified this app” screen: Advanced → Go to…; "
     "it is your own client).\n"
     "2. Your browser lands on a page that does not load (127.0.0.1): that is expected. "

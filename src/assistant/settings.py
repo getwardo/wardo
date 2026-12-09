@@ -13,7 +13,8 @@ from zoneinfo import ZoneInfo
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 # Variables without which the assistant does not start (order of the error message).
-REQUIRED = ("GMAIL_USER", "GMAIL_APP_PASSWORD", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "ANTHROPIC_API_KEY",
+# TELEGRAM_CHAT_ID is optional: without it, the owner pairs with a link (channels/telegram/owner.py).
+REQUIRED = ("GMAIL_USER", "GMAIL_APP_PASSWORD", "TELEGRAM_BOT_TOKEN", "ANTHROPIC_API_KEY",
             "ASSISTANT_DB_PASSWORD", "OWNER_NAME")
 
 # settings whose surrounding spaces are removed (copy-paste of a secret)
@@ -32,7 +33,8 @@ class Settings(BaseModel):
     GMAIL_USER: str = ""
     GMAIL_APP_PASSWORD: str = Field("", repr=False)
     TELEGRAM_BOT_TOKEN: str = Field("", repr=False)
-    TELEGRAM_CHAT_ID: int = 0
+    TELEGRAM_CHAT_ID: int = 0  # optional: 0 = the chat paired with a code (channels/telegram/owner.py)
+    TELEGRAM_PAIR_CODE: str = Field("", repr=False)  # pairing code written by `wardo setup` (otherwise kept in the db)
     ANTHROPIC_API_KEY: str = Field("", repr=False)  # read directly by the SDK; only its presence is checked here
     ASSISTANT_DB_PASSWORD: str = Field("", repr=False)
 
@@ -58,6 +60,10 @@ class Settings(BaseModel):
     LANGUAGE: str = "en"
     # Loaded extensions (Python packages, comma-separated; see extensions.py)
     EXTENSIONS: list[str] = Field(default_factory=list, alias="ASSISTANT_EXTENSIONS")
+
+    # History loaded on its own at the first start, in days (emails, then learned facts; the calendar is read over the
+    # same span): useful from day one. 0 = nothing (the history can still be loaded later: `wardo archive`).
+    HISTORY_DAYS: int = 730
 
     POLL_SECONDS: int = 300
     REVIEW_HOUR: int = 8
@@ -135,6 +141,13 @@ class Settings(BaseModel):
     GOOGLE_CLIENT_ID: str = ""
     GOOGLE_CLIENT_SECRET: str = Field("", repr=False)
     GOOGLE_TOKEN_FILE: str = "/data/google_token.json"
+    # Google client sent as a JSON file on Telegram (used when GOOGLE_CLIENT_ID is empty), and the return address of a
+    # "web application" client given in .env (empty: the relay for a web client, 127.0.0.1 for a desktop client)
+    GOOGLE_CLIENT_FILE: str = "/data/google_client.json"
+    GOOGLE_REDIRECT: str = ""
+    # Return relay of the authorizations (relay/ in the repository): Google and the bank come back to it, the
+    # assistant fetches the return. Empty: return addresses pasted into Telegram, bank return on BANK_REDIRECT.
+    OAUTH_RELAY: str = "https://getwardo.com/oauth"
 
     # Document memory: copies of attachments, threads of the embedding model
     FILES_DIR: str = "/data/files"
@@ -169,7 +182,7 @@ class Settings(BaseModel):
     @field_validator("TELEGRAM_CHAT_ID", mode="before")
     @classmethod
     def _chat_id(cls, v: Any) -> Any:
-        return 0 if isinstance(v, str) and not v.strip() else v  # missing: reported by require()
+        return 0 if isinstance(v, str) and not v.strip() else v  # missing: pairing (owner.py)
 
     @field_validator("GMAIL_USER", "ASK_TAILSCALE_USER")
     @classmethod

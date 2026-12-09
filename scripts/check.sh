@@ -45,3 +45,9 @@ docker run --rm -u root -v "$PWD:/w:ro" -w /w --network "$net" \
   # tests on the code of the image (with the built front end), not on the mounted copy; integration (marker db) included
   echo "== tests"; python -m pytest -q tests -o pythonpath=/srv/src
   echo "== pip-audit"; pip-audit --strict --disable-pip --require-hashes -r requirements.txt'
+
+# return relay of the authorizations (relay/worker.js, Cloudflare Worker): tested under Node with an in-memory store,
+# same Node image as the front end (Dockerfile)
+node_image=$(sed -n 's/^FROM --platform=\$BUILDPLATFORM \(node:[^ ]*\) AS web$/\1/p' Dockerfile)
+echo "== relay"
+docker run --rm -v "$PWD/relay:/r:ro" -w /r "$node_image" node worker.test.mjs

@@ -97,10 +97,6 @@ MESSAGES = {
     "(as of {at:%d/%m %H:%M})": "(au {at:%d/%m %H:%M})",
     "Account": "Compte",
     "(no account)": "(aucun compte)",
-    "The bank is not configured: ENABLEBANKING_APP_ID is missing in {env_file} or the key "
-    "{key_file} (see docs/CONNECTORS.md).":
-        "La banque n'est pas configurée : il manque ENABLEBANKING_APP_ID dans {env_file} "
-        "ou la clé {key_file} (voir docs/CONNECTORS.md).",
     "🏦 {bank} is not connected (or the access has expired). /bank connect to link it.":
         "🏦 {bank} n'est pas connecté (ou l'accès a expiré). /banque connecter pour le relier.",
     "This month (as of {today:%d/%m}): {spent} € of everyday spending":
@@ -113,15 +109,13 @@ MESSAGES = {
     " (checks at {hours}).": " (relevés à {hours}).",
     "💳 Yesterday: {n} transaction(s), {spent} € spent": "💳 Hier : {n} opération(s), {spent} € dépensés",
     ", {got} € received": ", {got} € reçus",
-    "1. Open this link on the iPhone (Tailscale connected) and approve in the {bank} app "
-    "(read-only access to your personal account, 180 days).\n"
-    "2. You come back to a “connected” page: that's it. If it doesn't show up, copy its "
-    "full address and paste it here (valid 30 min; be quick: the full history is only "
-    "readable for 5 minutes after your approval).":
-        "1. Ouvre ce lien sur l'iPhone (Tailscale connecté) et valide dans l'app {bank} "
-        "(accès en lecture seule à ton compte perso, 180 jours).\n"
-        "2. Tu reviens sur une page « connecté » : c'est fini. Si elle ne s'affiche pas, copie "
-        "son adresse complète et colle-la ici (valable 30 min ; fais-le vite : l'historique "
-        "complet n'est lisible que 5 minutes après ta validation).",
+    "1. Open this link on your phone and approve in your bank's app ({bank}: read-only access, up to 180 days).\n"
+    "2. You come back to a “connected” page: that's it. If it doesn't show up, copy its full address and paste it "
+    "here, quickly (valid 30 min; some banks only give the full history in the first minutes).":
+        "1. Ouvre ce lien sur ton téléphone et valide dans l'app de ta banque ({bank} : accès en lecture seule, "
+        "jusqu'à 180 jours).\n"
+        "2. Tu reviens sur une page « connecté » : c'est fini. Si elle ne s'affiche pas, copie son adresse complète et "
+        "colle-la ici, vite (valable 30 min ; certaines banques ne donnent l'historique complet que dans les premières "
+        "minutes).",
     "Incomplete address: copy it in full.": "Adresse incomplète : recopie-la en entier.",
 }

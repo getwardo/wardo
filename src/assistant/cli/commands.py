@@ -8,9 +8,11 @@ import time
 
 from .. import db
 from ..channels.telegram import client as tg
+from ..channels.telegram import owner
 from ..channels.telegram.outbox import send
 from ..connectors import registry
 from ..connectors.bank import categorize
+from ..connectors.bank import client as bank_client
 from ..connectors.gdrive import client as gdrive
 from ..features import archive as archive_mod
 from ..features import facts, triage
@@ -19,6 +21,7 @@ from ..i18n import t
 from ..llm import tasks
 from ..settings import require, settings
 from . import service
+from . import setup as wizard
 
 log = logging.getLogger("assistant")
 
@@ -71,14 +74,43 @@ def check(args) -> None:
                 print(f"anthropic : FAILED {type(e).__name__}: {str(e)[:300]}")
     try:
         me = tg.api("getMe")
+        if not owner.paired():
+            print(f"telegram : ok (@{me['username']}), nobody paired yet: open "
+                  f"{owner.pairing_link(me['username'])}")
+            print("Setup of each service: ./wardo setup <google|bank|voice>, or /connect on Telegram")
+            sys.exit(0 if ok else 1)
         send(t("👋 I'm your assistant. Connection checked; I'll soon start reading your emails. "
                "/help for the commands."))
         print(f"telegram : ok (@{me['username']}, message sent)")
     except Exception as e:
         ok = False
         print(f"telegram : FAILED {type(e).__name__}: {e}")
-    print("Setup of each service: docs/CONNECTORS.md")
+    print("Setup of each service: ./wardo setup <google|bank|voice>, or /connect on Telegram")
     sys.exit(0 if ok else 1)
+
+
+def setup(args) -> None:
+    """Interactive setup: answers written into the .env file (cli/setup.py)."""
+    wizard.main(args.section, args.env)
+
+
+def pair(args) -> None:
+    """Telegram pairing link (or who is already paired)."""
+    require("TELEGRAM_BOT_TOKEN", "ASSISTANT_DB_PASSWORD")
+    db.migrate()
+    if owner.paired():
+        print(f"Already paired with the Telegram chat {owner.chat_id()}.")
+        return
+    try:
+        bot = tg.api("getMe")["username"]
+    except RuntimeError as e:
+        sys.exit(f"Telegram refuses the bot token ({e}): run ./wardo setup again and paste the token from @BotFather.")
+    print("Open this link on your phone (Telegram installed), then tap Start:\n" + owner.pairing_link(bot))
+
+
+def bank_key(args) -> None:
+    """Key pair for Enable Banking: private key in the data volume (created once), certificate printed."""
+    print(bank_client.ensure_key())
 
 
 def drive_inventory(args) -> None:

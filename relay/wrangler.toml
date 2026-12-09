@@ -1,0 +1,10 @@
+# Return relay of the authorizations (Google, bank), served at https://getwardo.com/oauth/*: see README.md.
+name = "wardo-oauth-relay"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "getwardo.com/oauth/*", zone_name = "getwardo.com" }]
+
+[[kv_namespaces]]
+binding = "RETURNS"
+id = "b1ddf39c8fc142cbb226b8b290736437"

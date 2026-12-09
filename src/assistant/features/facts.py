@@ -214,6 +214,14 @@ def schedule(budget: float | None) -> str:
              "on its own after a failure; Telegram message at the end. ", budget=budget or DEFAULT_BUDGET) + estimate()
 
 
+def import_done() -> bool:
+    """The requested initial pass is finished or paused at its cap (or none was requested)."""
+    with db.conn() as c:
+        raw = db.job_state.get(c, "facts_import", key="request")
+        return not raw or raw in (db.job_state.get(c, "facts_import", key="done"),
+                                  db.job_state.get(c, "facts_import", key="paused"))
+
+
 def import_job() -> dict | None:
     """Runs or resumes the requested initial pass. A transient failure interrupts it (exception): resumed later."""
     with db.conn() as c:

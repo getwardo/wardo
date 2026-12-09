@@ -11,7 +11,7 @@ from ... import db
 from ...i18n import t
 from ...llm import tasks
 from ...settings import settings
-from .common import CATEGORIES, category_label, eur, norm
+from .common import CATEGORIES, aspsp, category_label, eur, norm
 
 log = logging.getLogger(__name__)
 
@@ -57,7 +57,7 @@ _WORDS = [
 
 def words() -> list[tuple[str, str]]:
     """Keyword patterns per category (the instance's bank name inserted where needed)."""
-    bank = re.escape(norm(settings.BANK_ASPSP, 6))
+    bank = re.escape(norm(aspsp(), 6))
     return [(pat.replace("{bank}", bank), cat) for pat, cat in _WORDS]
 
 

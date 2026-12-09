@@ -4,11 +4,11 @@ from datetime import date, datetime, timedelta
 
 from .. import clock, db
 from ..channels.base import Button, Click, Command, Intercept, Message, kb, notify
+from ..connectors import relay
 from ..connectors.base import Alert
 from ..connectors.gcal import client as gcal
 from ..connectors.google import oauth
 from ..i18n import t
-from ..settings import settings
 
 EVENT_ICON = {"flight": "✈️", "train": "🚆", "bus": "🚌", "hotel": "🏨", "rental": "🚗",
               "appointment": "📅", "show": "🎟", "other": "📅"}
@@ -97,16 +97,69 @@ def _cmd_agenda(args: list[str]) -> None:
     notify(Message(agenda()))
 
 
+def start_google() -> None:
+    """Sends the Google authorization link (/google, /connect button), or the guide to create the client."""
+    _cmd_google([])
+
+
+def google_guide() -> str:
+    """Creating the user's own Google client, step by step (direct links); ends with: send the JSON file here."""
+    uri = relay.address("google") if relay.reachable() else ""  # relay down or off: desktop client, pasted return
+    kind = (t("type “Web application”; under “Authorized redirect URIs”, Add URI and paste `{uri}`; Create",
+              uri=uri) if uri else t("type “Desktop app”; Create"))
+    return t(
+        "📅 To read your calendar and Drive, Google needs a client of your own (free, about 10 minutes, once; you are "
+        "its only user). On a computer, signed in to your Google account:\n"
+        "1. Create a project named Wardo: https://console.cloud.google.com/projectcreate\n"
+        "2. Enable the two APIs (Wardo project selected at the top), button Enable on each page:\n"
+        "https://console.cloud.google.com/apis/library/calendar-json.googleapis.com\n"
+        "https://console.cloud.google.com/apis/library/drive.googleapis.com\n"
+        "3. Consent screen: https://console.cloud.google.com/auth/branding → Get started: name Wardo, your email, "
+        "audience External, Create. Then Audience → Publish app → Confirm (otherwise the access ends after 7 days).\n"
+        "4. Client: https://console.cloud.google.com/auth/clients → Create client, {kind}. Then download its JSON "
+        "file (⬇ button).\n"
+        "5. Send me that file here (📎 → File). I'll answer with the link to allow access.", kind=kind)
+
+
 def _cmd_google(args: list[str]) -> None:
     if not oauth.configured():
-        notify(Message(t("Google is not configured: GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET are missing from "
-                         "{env_file} (see docs/CONNECTORS.md).", env_file=settings.ENV_FILE)))
-    else:
-        notify(Message(t("1. Open this link and allow access (on the “Google hasn't verified this app” screen: "
-                         "Advanced → Go to…; it is your own client).\n"
-                         "2. Your browser lands on a page that does not load (127.0.0.1): that is expected. "
-                         "Copy the full address of that page and paste it here (valid for 30 min).")
-                       + "\n\n" + oauth.auth_url()))
+        notify(Message(google_guide()))
+        return
+    url = oauth.auth_url()
+    if oauth.via_relay():
+        notify(Message(t("Open this link and allow access (on the “Google hasn't verified this app” screen: "
+                         "Advanced → Go to Wardo; it is your own client). I'll confirm here.") + "\n\n" + url))
+        state = oauth.pending_state()
+        if state:
+            client = oauth.client()
+            relay.wait(state, client.redirect if client else "", lambda s: oauth.pending_state() == s,
+                       _relay_return)
+        return
+    notify(Message(t("1. Open this link and allow access (on the “Google hasn't verified this app” screen: "
+                     "Advanced → Go to…; it is your own client).\n"
+                     "2. Your browser lands on a page that does not load (127.0.0.1): that is expected. "
+                     "Copy the full address of that page and paste it here (valid for 30 min).")
+                   + "\n\n" + url))
+
+
+def _relay_return(text: str) -> None:
+    """Return fetched from the relay: same as a pasted address."""
+    notify(Message(oauth.finish_auth(text)))
+
+
+def receive_client_file(raw: bytes) -> bool:
+    """A JSON file received on Telegram: a Google client? Saved, then the authorization link. False: not one."""
+    if b"client_secret" not in raw or b"client_id" not in raw:
+        return False
+    try:
+        client = oauth.read_client_file(raw)
+    except ValueError as e:
+        notify(Message(f"⚠️ {e}"))
+        return True
+    oauth.save_client(client)
+    notify(Message(t("✅ Google client saved (I removed the file from this chat).")))
+    _cmd_google([])
+    return True
 
 
 def _oauth_return(text: str) -> None:
@@ -128,4 +181,4 @@ def _gcal_button(click: Click, action: str, n: int) -> None:
 
 COMMANDS = (Command(("/agenda",), _cmd_agenda), Command(("/google",), _cmd_google))
 BUTTONS = (Button(("gy", "gn"), _gcal_button),)
-INTERCEPT = Intercept("127.0.0.1:8765", _oauth_return)
+INTERCEPT = Intercept(oauth.mentions_redirect, _oauth_return)

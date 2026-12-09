@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Wardo on your server, without typing Docker commands. Run from this folder:
+#   ./wardo setup [google|bank|voice]   questions, keys tested, answers written into .env, then (re)start
+#   ./wardo pair                        Telegram link to pair your phone
+#   ./wardo bank-key                    certificate to paste into your Enable Banking application
+#   ./wardo logs                        what the assistant is doing (Ctrl-C to quit)
+#   ./wardo update                      latest release, then restart
+#   ./wardo <command>                   any assistant command (check, archive, drive-inventory...: ./wardo -h)
+set -euo pipefail
+cd "$(dirname "$0")"
+
+die() { echo "✗ $*" >&2; exit 1; }
+command -v docker >/dev/null || die "Docker is not installed: https://docs.docker.com/engine/install/ (or rerun install.sh)"
+docker compose version >/dev/null 2>&1 || die "the Docker Compose plugin is missing: https://docs.docker.com/compose/install/linux/"
+
+# .env with what nobody should have to invent: database passwords (random), private to the owner
+prepare_env() {
+  if [ ! -f .env ]; then
+    cp .env.example .env
+    chmod 600 .env
+  fi
+  for key in POSTGRES_PASSWORD ASSISTANT_DB_PASSWORD; do
+    if grep -q "^$key=$" .env; then
+      sed -i "s/^$key=$/$key=$(openssl rand -hex 24 2>/dev/null || head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')/" .env
+    fi
+  done
+}
+
+host_tz() {
+  timedatectl show -p Timezone --value 2>/dev/null || cat /etc/timezone 2>/dev/null || echo UTC
+}
+
+case "${1:-help}" in
+  setup)
+    section=${2:-core}
+    prepare_env
+    # always: an image left by an older version would not know the new questions (instant when nothing changed)
+    echo "Preparing Wardo (a few minutes the first time)..."
+    docker compose build -q
+    installed=$(docker compose ps -a -q postgres 2>/dev/null || true)  # database already created: its language is fixed
+    docker compose run --rm --no-deps -it --user "$(id -u):$(id -g)" \
+      -e HOST_TZ="$(host_tz)" -e WARDO_INSTALLED="$installed" \
+      -v "$PWD/.env:/setup/.env" assistant wardo setup "$section" --env /setup/.env
+    echo
+    echo "Starting Wardo..."
+    docker compose up -d
+    echo "Waiting for it to be ready..."
+    for _ in $(seq 60); do
+      docker compose exec -T assistant true 2>/dev/null && break
+      sleep 2
+    done
+    if [ "$section" = core ]; then
+      docker compose exec -T assistant wardo pair || true
+      echo
+      echo "Then on Telegram: /connect to add your calendar, documents, bank and voice."
+    else
+      echo "Done. On Telegram: /connect"
+    fi
+    ;;
+  bank-key)
+    docker compose run --rm --no-deps -T assistant wardo bank-key
+    ;;
+  logs)
+    docker compose logs -f --tail 50 assistant
+    ;;
+  update)
+    git fetch --tags -q
+    latest=$(git tag -l 'v*' --sort=-v:refname | head -1)
+    [ -n "$latest" ] || die "no release found"
+    git -c advice.detachedHead=false checkout -q "$latest"
+    docker compose up -d --build
+    echo "Wardo $latest is running. What changed: CHANGELOG.md"
+    ;;
+  help|-h|--help)
+    sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
+    ;;
+  *)
+    docker compose exec assistant wardo "$@"
+    ;;
+esac

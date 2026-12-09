@@ -2,7 +2,30 @@
 import re
 import unicodedata
 
+from ... import db
 from ...i18n import t
+from ...settings import settings
+
+
+# --- the instance's bank: .env first, otherwise what was chosen on Telegram (table settings, features/bank_setup) ----
+def _stored(key: str) -> str:
+    with db.conn() as c:
+        return db.app_settings.get(c, key, default="") or ""
+
+
+def app_id() -> str:
+    """Enable Banking application id."""
+    return settings.ENABLEBANKING_APP_ID or _stored("bank_app_id")
+
+
+def aspsp() -> str:
+    """Name of the bank at Enable Banking (e.g. "Revolut")."""
+    return settings.BANK_ASPSP or _stored("bank_aspsp")
+
+
+def country() -> str:
+    """Country code of the bank (e.g. "FR")."""
+    return settings.BANK_COUNTRY or _stored("bank_country")
 
 # Category keys are stored in the database and returned by the model: never rename them. Labels in English (given to
 # the model); shown to the user through category_label().

@@ -13,10 +13,11 @@ from assistant.features import commands
 
 # Button prefixes and commands of the core (an extension adds nothing here: its commands have their own tests).
 PREFIXES = {"d", "cz", "ay", "an", "e", "x", "s", "c", "i", "gy", "gn", "dy", "dn", "by", "bn", "ly", "ln", "lr",
-            "lk", "rs", "rk", "rx", "fm", "fo", "fv", "fu", "fy", "fn", "ta", "td"}
+            "lk", "rs", "rk", "rx", "fm", "fo", "fv", "fu", "fy", "fn", "ta", "td", "hp", "hr", "cn", "bc", "bb"}
 COMMANDS = {"/start", "/help", "/followups", "/tasks", "/review", "/memory", "/google", "/bank", "/location",
-            "/reminders", "/agenda", "/cost", "/budget"}
-FRENCH = {"/aide", "/suivis", "/taches", "/bilan", "/memoire", "/banque", "/lieu", "/rappels", "/cout"}  # instance in French
+            "/reminders", "/agenda", "/cost", "/budget", "/history", "/connect"}
+FRENCH = {"/aide", "/suivis", "/taches", "/bilan", "/memoire", "/banque", "/lieu", "/rappels", "/cout",  # in French
+          "/historique", "/connecter"}
 ME = 42  # TELEGRAM_CHAT_ID of the tests (conftest)
 
 
@@ -50,8 +51,9 @@ def test_the_help_lists_each_command(cfg, monkeypatch):
 
 
 def test_interceptions(cfg, monkeypatch):
-    bank_return, google = commands.INTERCEPTS
-    assert google.marker == "127.0.0.1:8765"
+    bank_return, google = commands.INTERCEPTS[:2]
+    assert google.matches("http://127.0.0.1:8765/?code=a") and google.matches("https://getwardo.com/oauth/google?code=a")
+    assert not google.matches("https://getwardo.com/oauth/bank?code=a")
     assert bank_return.matches("https://vps.ts.net:8443/bank/callback?code=a") and not bank_return.matches("/bank")
     monkeypatch.setattr(cfg, "BANK_REDIRECT", "https://vps.ts.net:8443/my/return")  # path registered at the bank
     assert bank_return.matches("https://vps.ts.net:8443/my/return?code=a&state=b")

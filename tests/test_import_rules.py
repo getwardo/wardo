@@ -8,7 +8,8 @@ Plus:
   `channels.base` therefore counts in the features layer (it only imports clock and settings);
 - `channels.base` imports no other module of channels;
 - a connector does not import another connector (except `connectors.base`, the shared Google authorization
-  `connectors.google`, and the registry that lists them all);
+  `connectors.google`, the return relay of the authorizations `connectors.relay`, and the registry that lists them
+  all);
 - no import inside a function, except heavy dependencies loaded on demand (LAZY_OK);
 - no cycle between modules of the package.
 An exception must be justified in EXCEPTIONS; the list is empty.
@@ -122,7 +123,7 @@ def violations() -> list[str]:
             if mod == "assistant.channels.base" and ttop == ["channels"]:
                 bad.append(f"{where}: channels.base imports no channel")
             a, b = _connector(mod), _connector(target)
-            if a and b and a != b and a != "registry" and b not in ("base", "google"):
+            if a and b and a != b and a != "registry" and b not in ("base", "google", "relay"):
                 bad.append(f"{where}: a connector does not import another connector")
     return sorted(set(bad))
 

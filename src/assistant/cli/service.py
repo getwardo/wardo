@@ -15,7 +15,7 @@ from ..channels.telegram import router
 from ..channels.telegram.outbox import send
 from ..connectors import registry
 from ..connectors.base import Job
-from ..features import alerts, archive, banking, facts, jobs
+from ..features import alerts, archive, banking, facts, history, jobs
 from ..i18n import t
 from ..llm.costs import BudgetExceeded
 from ..scheduler import Scheduler
@@ -91,17 +91,29 @@ def beat() -> None:
 
 
 def archive_loop():
-    """Resumes the requested archive (python -m assistant archive N) after a restart or a failure, then the initial
-    pass of learned facts (python -m assistant facts-import). Long tasks (hours): outside the scheduler's
-    pool."""
+    """History of the first start (features/history: announce, recent follow-ups, then it requests the archive and
+    the facts), the requested archive (python -m assistant archive N) after a restart or a failure, then the
+    initial pass of learned facts (python -m assistant facts-import). Long tasks (hours): outside the scheduler's
+    pool. A pause of the history stops them where they are."""
     while True:
         try:
-            st = archive.archive_job()
+            history.history_job()
+        except history.Paused:
+            log.info("history paused by the user")
+        except Exception as e:
+            log.warning("history waiting (%s: %s), retrying in 10 min", type(e).__name__, str(e)[:200])
+        if history.is_paused():
+            time.sleep(600)
+            continue
+        try:
+            st = archive.archive_job(stop=history.check_paused)
             if st:
                 log.info("archive done: %s", st)
                 send(t("🗄 History archive done: {archived} emails memorized, {indexed} indexed, {chunks} passages, "
                        "{errors} error(s), {cost} $.", archived=st["archives"], indexed=st["indexes"],
                        chunks=st["passages"], errors=st["erreurs"], cost=st.get("cout_usd", 0)))
+        except history.Paused:
+            log.info("archive paused by the user")
         except Exception as e:
             log.warning("archive interrupted (%s: %s), resuming in 10 min", type(e).__name__, e)
         try:
