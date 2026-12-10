@@ -11,6 +11,8 @@ what is connected and what comes next. Every value lands in `.env`: you can also
 2. Open the link the setup shows at the end (`./wardo pair` shows it again) and tap **Start**: your account becomes
    the owner. (Alternative: set `TELEGRAM_CHAT_ID` yourself.)
 3. Only that chat is obeyed: messages and button clicks from anyone else are ignored.
+4. Nothing to do for the command menu (the "/" button): Wardo sends it to Telegram at every start, in your language,
+   with a line per command. A new command shows up there by itself.
 
 Use a bot of its own for the assistant: no other program may read its updates.
 

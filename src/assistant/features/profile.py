@@ -100,5 +100,5 @@ def _cmd_name(args: list[str]) -> None:
                      "list is changed in @BotFather.", name=name)))
 
 
-COMMANDS = (Command(("/name", "/nom"), _cmd_name),)
+COMMANDS = (Command(("/name", "/nom"), _cmd_name, lambda: t("My name")),)
 BUTTONS = (Button(("vg",), _choose_voice, repeatable=True),)

@@ -163,7 +163,7 @@ def _topic_button(click: Click, action: str, n: int) -> None:
     click.close(status())
 
 
-COMMANDS = (Command(("/followups", "/suivis"), _cmd_followups),)
+COMMANDS = (Command(("/followups", "/suivis"), _cmd_followups, lambda: t("Open follow-ups")),)
 BUTTONS = (
     Button(("d",), _draft_button),
     Button(("e",), _edit_button, repeatable=True),

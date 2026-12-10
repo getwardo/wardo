@@ -28,10 +28,10 @@ from . import (
 )
 from .conversation import deep
 
-COMMANDS: tuple[Command, ...] = (
-    *followups.COMMANDS, *todos.COMMANDS, *review.COMMANDS, *facts.COMMANDS, *agenda.COMMANDS, *banking.COMMANDS,
+COMMANDS: tuple[Command, ...] = (  # order of the bot's menu: the voice call first
+    *voice_access.COMMANDS, *followups.COMMANDS, *todos.COMMANDS, *review.COMMANDS, *facts.COMMANDS, *agenda.COMMANDS, *banking.COMMANDS,
     *where.COMMANDS, *reminders.COMMANDS, *usage.COMMANDS, *history.COMMANDS, *connect.COMMANDS,
-    *voice_access.COMMANDS, *profile.COMMANDS,
+    *profile.COMMANDS,
     *extensions.collect("commands"),
 )
 BUTTONS: tuple[Button, ...] = (

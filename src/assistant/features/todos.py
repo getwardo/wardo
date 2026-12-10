@@ -26,5 +26,5 @@ def _status_button(click: Click, action: str, n: int) -> None:
         click.close(t("done"))
 
 
-COMMANDS = (Command(("/tasks", "/taches"), _cmd_tasks),)
+COMMANDS = (Command(("/tasks", "/taches"), _cmd_tasks, lambda: t("Open tasks")),)
 BUTTONS = (Button(("ta", "td"), _status_button),)

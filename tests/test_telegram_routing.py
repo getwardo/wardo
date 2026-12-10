@@ -201,3 +201,31 @@ def test_memory_view_can_be_reopened(tg, monkeypatch):
     router.handle_callback(cb("fm:100"))
     router.handle_callback(cb("fm:100"))
     assert [m.text for m in tg["notified"]] == ["category 100", "category 100"] and "Already done" not in tg["answers"]
+
+
+def test_command_menu_in_the_users_language(cfg, monkeypatch):
+    menu = router.menu()
+    names = [m["command"] for m in menu]
+    assert names[-1] == "help" and {"voice", "name", "followups", "cost"} <= set(names)
+    assert all(router.MENU_NAME.match(n) and 0 < len(m["description"]) <= 256 for n, m in zip(names, menu, strict=True))
+    assert {c.names[0] for c in commands.COMMANDS if c.describe} >= {"/" + n for n in names[:-1]}
+    monkeypatch.setattr(cfg, "LANGUAGE", "fr")
+    fr_menu = {m["command"]: m["description"] for m in router.menu()}
+    assert fr_menu["voix"] == "Me parler en direct" and fr_menu["aide"] and fr_menu["budget"] and "voice" not in fr_menu
+
+
+def test_every_core_command_is_in_the_menu():
+    assert all(c.describe for c in commands.COMMANDS if not c.names[0].startswith(("/lot", "/post")))
+
+
+def test_menu_sent_at_startup(monkeypatch):
+    sent = []
+    monkeypatch.setattr(router.client, "api", lambda method, **p: sent.append((method, p)))
+    router.publish_menu()
+    assert sent[0][0] == "setMyCommands" and sent[0][1]["commands"] == router.menu()
+
+    def down(method, **p):
+        raise RuntimeError("Telegram down")
+
+    monkeypatch.setattr(router.client, "api", down)
+    router.publish_menu()  # a failure never stops the bot

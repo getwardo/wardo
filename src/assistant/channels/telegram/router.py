@@ -15,6 +15,7 @@ Clicks: data prefix "xx:<n>" -> the declared button (features/commands.BUTTONS);
 more (except `repeatable` buttons).
 """
 import logging
+import re
 import time
 
 from ... import db
@@ -64,8 +65,29 @@ def _help(args: list[str]) -> None:
     send(f"{text}\n{commands.HELP}" if commands.HELP else text)
 
 
-COMMANDS: dict[str, Command] = {name: cmd for cmd in (Command(("/start", "/aide", "/help"), _help), *commands.COMMANDS)
-                                for name in cmd.names}
+HELP = Command(("/help", "/aide", "/start"), _help, lambda: t("What I can do, and the commands"))
+COMMANDS: dict[str, Command] = {name: cmd for cmd in (HELP, *commands.COMMANDS) for name in cmd.names}
+MENU_NAME = re.compile(r"^[a-z0-9_]{1,32}$")  # what Telegram accepts in setMyCommands
+
+
+def menu() -> list[dict[str, str]]:
+    """Command menu of the bot (the "/" button), in the user's language: every command with a description, French
+    name in French (names[1]), help last."""
+    fr = settings.LANGUAGE == "fr"
+    out = []
+    for cmd in (*commands.COMMANDS, HELP):
+        name = (cmd.names[1] if fr and len(cmd.names) > 1 else cmd.names[0]).lstrip("/")
+        if cmd.describe and MENU_NAME.match(name):
+            out.append({"command": name, "description": " ".join(cmd.describe().split())[:256]})
+    return out[:100]
+
+
+def publish_menu() -> None:
+    """Sent at each startup: a new or renamed command shows up in Telegram's menu by itself."""
+    try:
+        client.api("setMyCommands", commands=menu())
+    except Exception as e:
+        log.warning("Telegram command menu not updated: %s", e)
 BUTTONS: dict[str, Button] = {p: b for b in commands.BUTTONS for p in b.prefixes}
 
 _clicked: set[tuple] = set()  # (message, button) already handled: a double click does nothing more
@@ -237,6 +259,7 @@ def handle_message(m: dict):
 
 def loop():
     """Long polling (getUpdates); the offset is kept in the database (sync_state telegram/offset)."""
+    publish_menu()
     with db.conn() as c:
         offset = db.sync_state.get(c, "telegram", key="offset")
     if not owner.paired():

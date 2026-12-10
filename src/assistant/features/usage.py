@@ -68,4 +68,7 @@ def _cmd_budget(args: list[str]) -> None:
                      spent=spent, limit=limit)))
 
 
-COMMANDS = (Command(("/cost", "/cout"), _cmd_cost), Command(("/budget",), _cmd_budget))
+COMMANDS = (
+    Command(("/cost", "/cout"), _cmd_cost, lambda: t("This month's cost")),
+    Command(("/budget",), _cmd_budget, lambda: t("Daily spending cap")),
+)

@@ -472,5 +472,5 @@ def _reminder_button(click: Click, action: str, n: int) -> None:
     click.close(label)
 
 
-COMMANDS = (Command(("/reminders", "/rappels"), _cmd_rappels),)
+COMMANDS = (Command(("/reminders", "/rappels"), _cmd_rappels, lambda: t("Scheduled reminders")),)
 BUTTONS = (Button(("rs", "rk", "rx"), _reminder_button),)

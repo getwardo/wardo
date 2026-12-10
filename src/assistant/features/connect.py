@@ -53,5 +53,5 @@ def _button(click: Click, action: str, n: int) -> None:
         bank_setup.start()
 
 
-COMMANDS = (Command(("/connect", "/connecter"), _cmd_connect),)
+COMMANDS = (Command(("/connect", "/connecter"), _cmd_connect, lambda: t("Your connections")),)
 BUTTONS = (Button(("cn",), _button, repeatable=True),)

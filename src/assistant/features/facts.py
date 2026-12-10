@@ -444,5 +444,5 @@ def _facts_button(click: Click, action: str, n: int) -> None:
             click.close(label)
 
 
-COMMANDS = (Command(("/memory", "/memoire"), _cmd_memory),)
+COMMANDS = (Command(("/memory", "/memoire"), _cmd_memory, lambda: t("What I know about you")),)
 BUTTONS = (Button(("fm", "fo", "fv", "fu", "fy", "fn"), _facts_button),)

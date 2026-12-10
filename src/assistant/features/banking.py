@@ -396,6 +396,6 @@ def _match_button(click: Click, action: str, n: int) -> None:
     click.close(label)
 
 
-COMMANDS = (Command(("/bank", "/banque"), _cmd_bank),)
+COMMANDS = (Command(("/bank", "/banque"), _cmd_bank, lambda: t("Accounts and this month's spending")),)
 BUTTONS = (Button(("by", "bn"), _match_button),)
 INTERCEPTS = (Intercept(bank.mentions_redirect, _bank_return),)

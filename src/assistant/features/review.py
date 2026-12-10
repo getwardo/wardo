@@ -159,4 +159,4 @@ def _cmd_review(args: list[str]) -> None:
     morning_review(manual=True)
 
 
-COMMANDS = (Command(("/review", "/bilan"), _cmd_review),)
+COMMANDS = (Command(("/review", "/bilan"), _cmd_review, lambda: t("Take stock again now")),)

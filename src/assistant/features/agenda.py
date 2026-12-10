@@ -179,6 +179,9 @@ def _gcal_button(click: Click, action: str, n: int) -> None:
         click.close(t("no"))
 
 
-COMMANDS = (Command(("/agenda",), _cmd_agenda), Command(("/google",), _cmd_google))
+COMMANDS = (
+    Command(("/agenda",), _cmd_agenda, lambda: t("The next 30 days")),
+    Command(("/google",), _cmd_google, lambda: t("Connect Google (Calendar, Drive)")),
+)
 BUTTONS = (Button(("gy", "gn"), _gcal_button),)
 INTERCEPT = Intercept(oauth.mentions_redirect, _oauth_return)

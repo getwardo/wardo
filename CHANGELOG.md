@@ -16,6 +16,8 @@ version may need a step described here.
 - "Send me that on Telegram" during a call.
 - Choose the voice (female or male: buttons under `/voice`, `VOICE_GENDER`) and the assistant's name (`/name`,
   `ASSISTANT_NAME`), both from Telegram without a restart. "Thanks" with any name hangs up.
+- The bot's command menu (the "/" button) is filled in by Wardo at every start, in your language: nothing to set in
+  @BotFather, and new commands show up by themselves. Extensions describe theirs with `Command(..., describe=)`.
 
 ## 0.2.0 (2026-12-09)
 

@@ -117,9 +117,12 @@ class Click(Protocol):
 
 @dataclass(frozen=True)
 class Command:
-    """Command "/name": run(arguments) sends its answers itself (notify)."""
+    """Command "/name": run(arguments) sends its answers itself (notify). names[0] in English, names[1] (if any) in
+    French. describe(): one short line for the channel's command menu (Telegram: setMyCommands, sent at startup),
+    in the user's language; None: left out of the menu (still routed)."""
     names: tuple[str, ...]
     run: Callable[[list[str]], None]
+    describe: Callable[[], str] | None = None
 
 
 @dataclass(frozen=True)

@@ -173,5 +173,5 @@ def _pause_button(click: Click, action: str, n: int) -> None:
         click.close(t("resumed"))
 
 
-COMMANDS = (Command(("/history", "/historique"), _cmd_history),)
+COMMANDS = (Command(("/history", "/historique"), _cmd_history, lambda: t("Loading of your old emails")),)
 BUTTONS = (Button(("hp", "hr"), _pause_button, repeatable=True),)

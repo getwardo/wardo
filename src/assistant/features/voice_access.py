@@ -111,4 +111,4 @@ def _cmd_voice(args: list[str]) -> None:
                               profile.voice_buttons())))
 
 
-COMMANDS = (Command(("/voice", "/voix"), _cmd_voice),)
+COMMANDS = (Command(("/voice", "/voix"), _cmd_voice, lambda: t("Talk with me live")),)

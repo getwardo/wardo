@@ -305,5 +305,5 @@ def _place_button(click: Click, action: str, n: int) -> None:
     click.close(label)
 
 
-COMMANDS = (Command(("/location", "/lieu"), _cmd_lieu),)
+COMMANDS = (Command(("/location", "/lieu"), _cmd_lieu, lambda: t("Where I think you are")),)
 BUTTONS = (Button(("ly", "ln", "lr", "lk"), _place_button),)
