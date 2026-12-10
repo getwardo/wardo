@@ -10,7 +10,7 @@ from functools import cache
 from typing import Any, ClassVar, cast
 from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 # Variables without which the assistant does not start (order of the error message).
 # TELEGRAM_CHAT_ID is optional: without it, the owner pairs with a link (channels/telegram/owner.py).
@@ -19,7 +19,7 @@ REQUIRED = ("GMAIL_USER", "GMAIL_APP_PASSWORD", "TELEGRAM_BOT_TOKEN", "ANTHROPIC
 
 # settings whose surrounding spaces are removed (copy-paste of a secret)
 _STRIPPED = ("GMAIL_USER", "GMAIL_APP_PASSWORD", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "ANTHROPIC_API_KEY",
-             "ASSISTANT_DB_PASSWORD", "OPENAI_API_KEY", "VOICE_TOKEN", "ASK_TOKEN", "ASK_TAILSCALE_USER",
+             "ASSISTANT_DB_PASSWORD", "OPENAI_API_KEY", "GEMINI_API_KEY", "VOICE_TOKEN", "ASK_TOKEN", "ASK_TAILSCALE_USER",
              "FLIGHTAWARE_API_KEY", "TRACK17_API_KEY", "ENABLEBANKING_APP_ID", "GOOGLE_CLIENT_ID",
              "GOOGLE_CLIENT_SECRET")
 
@@ -76,20 +76,24 @@ class Settings(BaseModel):
 
     # Voice: transcription of Telegram voice messages (OpenAI API; without a key, voice messages are just refused).
     OPENAI_API_KEY: str = Field("", repr=False)
+    GEMINI_API_KEY: str = Field("", repr=False)  # live voice with a Gemini Live model (VOICE_MODEL=gemini-...)
     STT_MODEL: str = "gpt-transcribe"
     STT_PRICE_PER_MIN: float = 0.006  # $/minute of audio, for /cost (to be checked)
 
     # Live voice: continuous voice conversation (/voice page, OpenAI Realtime voice-to-voice model that delegates to
     # Claude). Without a token, /voice refuses everything. Cap of minutes per day (30 min by default).
     VOICE_TOKEN: str = Field("", alias="ASSISTANT_VOICE_TOKEN", repr=False)
-    VOICE_MODEL: str = "gpt-realtime-2.1-mini"
-    VOICE_VOICE: str = "marin"
+    # live voice model; empty: gemini-4-live with a Gemini key, otherwise gpt-realtime-2.1-mini (_voice_model)
+    VOICE_MODEL: str = ""
+    VOICE_VOICE: str = "marin"  # OpenAI voice; Gemini: GEMINI_VOICE
+    GEMINI_VOICE: str = ""  # Gemini Live voice (empty: default voice of the language)
     VOICE_TRANSCRIBE: str = "gpt-4o-mini-transcribe"  # subtitles and Telegram copy
     VOICE_DAY_MINUTES: int = 30
     VOICE_SESSION_MINUTES: int = 15
     VOICE_IDLE_SECONDS: int = 60  # silence: the voice assistant hangs up
     VOICE_SESSIONS_PER_HOUR: int = 10
     VOICE_ASKS_PER_SESSION: int = 40
+    VOICE_URL: str = ""  # address of the voice page for /voice (https://<server>:8443/voice, tailnet only)
 
     # HTTP entry point /ask (Siri Shortcut), published on 127.0.0.1 and exposed to the tailnet only by tailscale serve.
     # Without a token, /ask refuses everything (the server starts anyway if the bank is configured: /bank/callback).
@@ -165,6 +169,8 @@ class Settings(BaseModel):
         "gpt-realtime-2.1": {"audio": (32.0, 0.40, 64.0), "text": (4.0, 0.40, 24.0)},
         "gpt-realtime-2": {"audio": (32.0, 0.40, 64.0), "text": (4.0, 0.40, 24.0)},
         "gpt-4o-mini-transcribe": {"audio": (1.25, 1.25, 5.0), "text": (1.25, 1.25, 5.0)},
+        # Gemini Live (grid of 2026-12-09; cache price not published for Live: counted at the full price)
+        "gemini-4-live": {"audio": (3.0, 3.0, 12.0), "text": (0.75, 0.75, 4.50)},
     }
     # transcription billed by length (depending on the model): $/minute
     STT_PRICES: ClassVar[dict[str, float]] = {"gpt-4o-mini-transcribe": 0.003}
@@ -226,6 +232,21 @@ class Settings(BaseModel):
     @classmethod
     def _names(cls, v: Any) -> Any:
         return [n.strip() for n in v.split(",") if n.strip()] if isinstance(v, str) else v
+
+    @model_validator(mode="after")
+    def _voice_model(self) -> Settings:
+        if not self.VOICE_MODEL:
+            self.VOICE_MODEL = "gemini-4-live" if self.GEMINI_API_KEY or not self.OPENAI_API_KEY else "gpt-realtime-2.1-mini"
+        return self
+
+    @property
+    def VOICE_PROVIDER(self) -> str:
+        """Live voice provider, from the model: "gemini" (Gemini Live, WebSocket) or "openai" (Realtime, WebRTC)."""
+        return "gemini" if self.VOICE_MODEL.startswith("gemini") else "openai"
+
+    @property
+    def VOICE_API_KEY(self) -> str:
+        return self.GEMINI_API_KEY if self.VOICE_PROVIDER == "gemini" else self.OPENAI_API_KEY
 
     @property
     def DATABASE_URL(self) -> str:  # same form as the other settings

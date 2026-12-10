@@ -99,14 +99,16 @@ memory. Checked by `tests/test_import_rules.py` (analysis of every module's impo
                               `Button`, `Intercept`, `Click`, `Reply`, `Photo`)
       telegram/               client, formatting (format), notifier, outbox (direct replies), router (long
                               polling, routing of commands and clicks)
-      voice.py                voice sessions (OpenAI Realtime), server side
+      voice.py                live voice sessions (Gemini Live or OpenAI Realtime), server side: single-use
+                              token with the session locked inside, briefing, tools, caps
       relay.py                Siri and live voice questions put to the brain, copied to Telegram
     scheduler.py              periodic jobs, each with its own interval, isolated (a slow one does not block)
     web/app.py                FastAPI: /ask, /voice, /voice/*, /bank/callback, /health, /healthz, extensions'
                               pages (/voix and /banque/retour remain as aliases); serves the compiled front end
     cli/                      `wardo <command>`, same as `python -m assistant <command>` (argparse, one function
                               per command: commands.py; the service: service.py)
-  web/                        TypeScript front end (Vite, no framework): voice page; compiled into the image
+  web/                        TypeScript front end (Vite, no framework): voice page (gemini.ts: WebSocket and
+                              Web Audio; link.ts: WebRTC), compiled into the image
   tests/                      unit (no network) + integration (throwaway Postgres, marker `db`)
 ```
 

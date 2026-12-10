@@ -3,6 +3,18 @@
 All notable changes to Wardo. Versions follow [semantic versioning](https://semver.org); until 1.0, a minor
 version may need a step described here.
 
+## 0.3.0 (2026-12-10)
+
+- Live voice on **Gemini Live** (`gemini-4-live`): more natural, starts answering in under a second, about 2 cents a minute
+  (measured). `./wardo setup voice` asks for a Gemini key; OpenAI stays for Telegram voice messages.
+  **Step**: an instance with only `OPENAI_API_KEY` keeps OpenAI Realtime; set `VOICE_MODEL=gpt-realtime-2.1-mini`
+  to keep it after adding a Gemini key.
+- `/voice` on Telegram opens the call in one tap, inside Telegram (Mini App, signature checked by the server) or with
+  a single-use link; the call starts by itself. Set `VOICE_URL`. No permanent token goes through Telegram.
+- The calendar of the next three days, reminders and tasks are loaded at the start of a call: simple questions are
+  answered at once; Wardo keeps talking while the brain searches the rest.
+- "Send me that on Telegram" during a call.
+
 ## 0.2.0 (2026-12-09)
 
 - One-line install (`install.sh`) and `./wardo setup`: questions one at a time, each key tested as it is pasted,

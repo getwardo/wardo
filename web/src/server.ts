@@ -11,7 +11,9 @@ export interface Turn {
 /** Response of POST /voice/session (voice.start). */
 export interface SessionResponse {
   session_id: number;
-  client_secret: string; // OpenAI Realtime ephemeral key, valid for 60 s
+  client_secret: string; // OpenAI Realtime ephemeral key, or Gemini Live single-use token; valid for 60 s
+  provider?: "openai" | "gemini";
+  ws_url?: string;       // Gemini Live WebSocket address
   model: string;
   max_seconds: number;
   idle_seconds?: number;
@@ -37,6 +39,12 @@ export interface ToolRequest {
   question: string;
 }
 
+/** Body of POST /voice/copy (voice.copy: to the user's Telegram). */
+export interface CopyRequest {
+  session_id: number;
+  text: string;
+}
+
 export interface ToolResponse {
   answer: string;
 }
@@ -46,9 +54,21 @@ export interface ErrorResponse {
   error?: string;
 }
 
+/** Body and response of POST /voice/open (features/voice_access.open_page). */
+export interface OpenRequest {
+  code?: string;
+  init_data?: string;
+}
+
+export interface OpenResponse {
+  token: string; // pass of the page, used as its Bearer token
+}
+
 interface Endpoints {
+  "/voice/open": { req: OpenRequest; res: OpenResponse };
   "/voice/session": { req: Record<string, never>; res: SessionResponse };
   "/voice/ask": { req: ToolRequest; res: ToolResponse };
+  "/voice/copy": { req: CopyRequest; res: ToolResponse };
   "/voice/log": { req: JournalRequest; res: JournalResponse };
   "/voice/end": { req: JournalRequest; res: JournalResponse };
 }

@@ -54,7 +54,8 @@ def help_text() -> str:
         "search.\n"
         "✈️📦 I watch your flights (delay, gate) and your parcels (delivery) taken from emails; ask me “where "
         "is my parcel?”.\n"
-        "🎙 You can also send me a voice message, or talk to me from your phone: “Hey Siri, {name}”.", name=settings.ASSISTANT_NAME)
+        "🎙 /voice — talk with me live (voice call opened from Telegram). You can also send me a voice message, or "
+        "talk to me from your phone: “Hey Siri, {name}”.", name=settings.ASSISTANT_NAME)
 
 
 def _help(args: list[str]) -> None:

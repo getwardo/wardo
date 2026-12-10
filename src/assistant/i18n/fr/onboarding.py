@@ -21,9 +21,12 @@ MESSAGES = {
     "➕ Bank (read only): tap the button and approve in your bank's app.":
         "➕ Banque (lecture seule) : touche le bouton et valide dans l'app de ta banque.",
     "💳 Connect my bank": "💳 Connecter ma banque",
-    "✅ Voice messages and live voice": "✅ Vocaux et voix en direct",
-    "➕ Voice messages and live voice: needs an OpenAI key, `./wardo setup voice` on the server.":
-        "➕ Vocaux et voix en direct : il faut une clé OpenAI, `./wardo setup voice` sur le serveur.",
+    "✅ Live voice: /voice": "✅ Voix en direct : /voix",
+    "➕ Live voice: needs a Gemini key, `./wardo setup voice` on the server.":
+        "➕ Voix en direct : il faut une clé Gemini, `./wardo setup voice` sur le serveur.",
+    "✅ Voice messages": "✅ Vocaux",
+    "➕ Voice messages: need an OpenAI key, `./wardo setup voice` on the server.":
+        "➕ Vocaux : il faut une clé OpenAI, `./wardo setup voice` sur le serveur.",
     "📱 Siri and the live voice page: reachable from your phone through Tailscale (see the install guide).":
         "📱 Siri et la page de voix en direct : accessibles depuis ton téléphone par Tailscale (voir le guide "
         "d'installation).",

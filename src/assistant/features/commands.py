@@ -22,6 +22,7 @@ from . import (
                review,
                todos,
                usage,
+               voice_access,
                where,
 )
 from .conversation import deep
@@ -29,6 +30,7 @@ from .conversation import deep
 COMMANDS: tuple[Command, ...] = (
     *followups.COMMANDS, *todos.COMMANDS, *review.COMMANDS, *facts.COMMANDS, *agenda.COMMANDS, *banking.COMMANDS,
     *where.COMMANDS, *reminders.COMMANDS, *usage.COMMANDS, *history.COMMANDS, *connect.COMMANDS,
+    *voice_access.COMMANDS,
     *extensions.collect("commands"),
 )
 BUTTONS: tuple[Button, ...] = (

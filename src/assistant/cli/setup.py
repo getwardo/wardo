@@ -116,6 +116,15 @@ def check_openai(key: str) -> str:
     return "key accepted"
 
 
+def check_gemini(key: str) -> str:
+    r = _http.get("https://generativelanguage.googleapis.com/v1beta/models", headers={"x-goog-api-key": key})
+    if r.status_code in (400, 401, 403):
+        raise ValueError("Google refuses this key: create one on aistudio.google.com/apikey")
+    if r.status_code >= 400:
+        raise ValueError(f"Google answered {r.status_code}: try again in a moment")
+    return "key accepted (check that its project has billing turned on)"
+
+
 def check_gmail(user: str, password: str) -> str:
     try:
         imap = imaplib.IMAP4_SSL("imap.gmail.com", timeout=30)
@@ -252,9 +261,19 @@ def bank(env: EnvFile) -> None:
 
 
 def voice(env: EnvFile) -> None:
-    say("\n== Voice (optional: voice messages on Telegram, live voice conversation; billed per use by OpenAI)")
-    say("Create a key on https://platform.openai.com/api-keys and add a few dollars of credit.")
-    env.set("OPENAI_API_KEY", ask_checked("OpenAI API key", check_openai, env.get("OPENAI_API_KEY"), secret=True))
+    say("\n== Voice (optional, billed per use)")
+    say("Live voice (/voice on Telegram, about 2 cents a minute) runs on Gemini Live. Create a key on "
+        "https://aistudio.google.com/apikey in a project with billing turned on: on the free tier, Google may use "
+        "your conversations to improve its products.")
+    if yes("Set up live voice?", default=not env.get("GEMINI_API_KEY")):
+        env.set("GEMINI_API_KEY", ask_checked("Gemini API key", check_gemini, env.get("GEMINI_API_KEY"), secret=True))
+        say("The voice page is reached from your phone through Tailscale (see docs/INSTALL.md), e.g. "
+            "https://<machine>.<tailnet>.ts.net:8443/voice")
+        env.set("VOICE_URL", ask("Address of the voice page (Enter to set it later)", env.get("VOICE_URL")))
+    say("Voice messages on Telegram are transcribed by OpenAI (a fraction of a cent a minute): "
+        "https://platform.openai.com/api-keys")
+    if yes("Set up voice messages?", default=not env.get("OPENAI_API_KEY")):
+        env.set("OPENAI_API_KEY", ask_checked("OpenAI API key", check_openai, env.get("OPENAI_API_KEY"), secret=True))
 
 
 SECTIONS = {"core": core, "google": google, "bank": bank, "voice": voice}

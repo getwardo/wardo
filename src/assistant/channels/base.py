@@ -50,6 +50,19 @@ def kb(*rows: Sequence[tuple[str, str]]) -> Keyboard:
     return [list(row) for row in rows if row]
 
 
+# Buttons that open a page instead of sending data back: the data carries a marker that no feature prefix can have.
+LINK = "\x1flink:"  # opens the address (browser)
+APP = "\x1fapp:"    # opens the address inside the channel (Telegram: Mini App), or as a link elsewhere
+
+
+def link_button(label: str, url: str) -> tuple[str, str]:
+    return label, LINK + url
+
+
+def app_button(label: str, url: str) -> tuple[str, str]:
+    return label, APP + url
+
+
 def is_quiet(dt: datetime | None = None) -> bool:
     """Quiet hours (local time where the user is), e.g. 22:30 -> 07:30."""
     dt = dt or datetime.now(UTC)

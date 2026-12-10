@@ -2,7 +2,7 @@
 import html
 import re
 
-from ..base import Keyboard
+from ..base import APP, LINK, Keyboard
 
 _PRE = re.compile(r"```[a-z]*\n?(.*?)\n?```", re.S)
 _LINK = re.compile(r"\[([^\]\n]+)\]\((https?://[^)\s]+)\)")
@@ -37,4 +37,12 @@ def keyboard(buttons: Keyboard | None) -> dict | None:
     """Buttons (channels.base.kb) -> reply_markup (None: no keyboard)."""
     if buttons is None:
         return None
-    return {"inline_keyboard": [[{"text": label, "callback_data": d} for label, d in row] for row in buttons]}
+    return {"inline_keyboard": [[_button(label, d) for label, d in row] for row in buttons]}
+
+
+def _button(label: str, data: str) -> dict:
+    if data.startswith(APP):
+        return {"text": label, "web_app": {"url": data[len(APP):]}}
+    if data.startswith(LINK):
+        return {"text": label, "url": data[len(LINK):]}
+    return {"text": label, "callback_data": data}

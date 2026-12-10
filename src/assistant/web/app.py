@@ -7,9 +7,13 @@ POST /ask   JSON body {"text": "..."} (text field required; or plain text), head
             -> 200 text/plain: the answer to read out (JSON {"answer": ...} if Accept: application/json).
             Question and answer are copied into Telegram, with any buttons.
 GET  /voice (+ /voice/app.js, /voice/app.css) -> the voice page (continuous voice conversation, channels/voice.py).
-            Opened by an iOS Shortcut with the token in the fragment (#...), never sent to the server by the browser.
-POST /voice/session | /voice/ask | /voice/log | /voice/end  (Authorization: Bearer <ASSISTANT_VOICE_TOKEN>, JSON)
-            -> OpenAI Realtime temporary key, question to the brain (voice channel), heartbeat (length, subtitles,
+            Opened by /voice in Telegram (Mini App, or single-use link #c=<code>) or by an iOS Shortcut with the
+            token in the fragment (#...), never sent to the server by the browser.
+POST /voice/open  JSON {"code": ...} or {"init_data": <Telegram Mini App initData>} -> {"token": <pass of the page>}
+            (features/voice_access.py: single use, signature of the bot, owner only; refusals counted).
+POST /voice/session | /voice/ask | /voice/copy | /voice/log | /voice/end  (Authorization: Bearer <ASSISTANT_VOICE_TOKEN or pass>,
+            JSON)
+            -> OpenAI Realtime temporary key, question to the brain (voice channel), copy to Telegram, heartbeat (length, subtitles,
             counters), end of call (summary in Telegram).
 GET  <page> (+ its files) -> extension pages (extensions.Page: token + Tailscale identity)
             (token in the fragment #..., kept by the browser).
@@ -48,10 +52,11 @@ from uvicorn.protocols.http.h11_impl import H11Protocol
 from .. import extensions
 from ..channels import voice
 from ..channels.relay import ask
+from ..channels.telegram import owner
 from ..channels.telegram.outbox import send
 from ..connectors.bank import client as bank
 from ..extensions import Page
-from ..features import banking, where
+from ..features import banking, voice_access, where
 from ..i18n import t
 from ..settings import settings
 
@@ -60,14 +65,15 @@ _STATIC_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static")
 _FILES = {"": ("voice.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"),
           "/app.css": ("app.css", "text/css; charset=utf-8")}
 STATIC = {f"/voice{suffix}": f for suffix, f in _FILES.items()}  # the voice page
-VOICE_ACTIONS = ("session", "ask", "log", "end")  # voice API: POST /voice/<action>
+VOICE_ACTIONS = ("session", "ask", "copy", "log", "end")  # voice API: POST /voice/<action>
 PAGE_CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; "
                  "base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 MAX_BODY = 8000
 MAX_TEXT = 2000
 READ_TIMEOUT = 15  # s to receive a complete request: a slow or silent connection holds nothing for long
 # the page only talks to this server and to OpenAI (WebRTC exchange); no third-party script
-CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.openai.com; "
+CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; "
+       "connect-src 'self' https://api.openai.com wss://generativelanguage.googleapis.com; "
        "media-src 'self' blob: mediastream:; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; "
        "form-action 'none'; frame-ancestors 'none'")
 
@@ -122,14 +128,16 @@ def _who(request: Request) -> str:
     return (request.headers.get("Tailscale-User-Login") or "").lower() or "-"
 
 
-def _authorized(request: Request, expected: str, now: float) -> bool:
-    """Token (Authorization: Bearer, compared in constant time) AND Tailscale identity; a refusal is counted per
-    identity."""
+def _authorized(request: Request, expected: str, now: float, page_pass: bool = False) -> bool:
+    """Token (Authorization: Bearer, compared in constant time; or, with page_pass, a pass of the voice page given by
+    /voice/open) AND Tailscale identity; a refusal is counted per identity."""
     user = _who(request)
     auth = request.headers.get("Authorization") or ""
     token = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
-    if not (token and expected and hmac.compare_digest(token.encode(), expected.encode())) or (
-            settings.ASK_TAILSCALE_USER and user != settings.ASK_TAILSCALE_USER):
+    good = bool(token and expected and hmac.compare_digest(token.encode(), expected.encode()))
+    if page_pass and not good and expected:
+        good = voice_access.valid_pass(token, now)
+    if not good or (settings.ASK_TAILSCALE_USER and user != settings.ASK_TAILSCALE_USER):
         _refused(user, now)
         log.warning("%s: access denied (tailscale user %r)", request.url.path, user or "-")
         return False
@@ -271,6 +279,8 @@ def _voice_call(action: str, data: dict) -> Response:
                 return _reply_json(200, {"answer": voice.ask(sid, data.get("question"))})
             finally:
                 _busy.release()
+        if action == "copy":
+            return _reply_json(200, {"answer": voice.copy(sid, data.get("text"))})
         if action in ("log", "end"):
             turns = data.get("turns") if isinstance(data.get("turns"), list) else []
             st = voice.heartbeat(sid, int(data.get("turns_from") or 0), turns, data.get("usage"))
@@ -288,12 +298,31 @@ def _voice_call(action: str, data: dict) -> Response:
     return _reply_json(404, {"error": t("not found")})
 
 
+def _open_page(request: Request, data: dict, now: float) -> Response:
+    """/voice/open: single-use code of /voice (`code`) or Telegram Mini App signature (`init_data`) -> pass of the
+    page (Tailscale identity required too). Disabled with the voice (no ASSISTANT_VOICE_TOKEN)."""
+    user = _who(request)
+    code, init_data = str(data.get("code") or "")[:100], str(data.get("init_data") or "")[:4096]
+    ok = settings.VOICE_TOKEN and not (settings.ASK_TAILSCALE_USER and user != settings.ASK_TAILSCALE_USER)
+    token = voice_access.open_page(code, init_data, owner.chat_id(), now) if ok else None
+    if not token:
+        _refused(user, now)
+        log.warning("/voice/open: access denied (tailscale user %r, %s)", user, "code" if code else "telegram")
+        return _reply_json(401, {"error": t("Link expired or already used: type /voice again.")})
+    return _reply_json(200, {"token": token})
+
+
 async def voice_route(request: Request, name: str) -> Response:
-    """JSON in, JSON out; ASSISTANT_VOICE_TOKEN token (distinct from Siri's) and Tailscale identity."""
+    """JSON in, JSON out; ASSISTANT_VOICE_TOKEN token (distinct from Siri's) or pass of /voice/open, and Tailscale
+    identity."""
     now = time.time()
     if _blocked(_who(request), now):
         return _reply_json(429, {"error": t("Too many refused attempts: try again in an hour.")})
-    if not _authorized(request, settings.VOICE_TOKEN, now):
+    if name == "open":
+        _, raw = await _body(request, 8000)
+        data = _json_dict(raw)
+        return _open_page(request, data, now) if data is not None else _reply_json(400, {"error": t("Invalid request.")})
+    if not _authorized(request, settings.VOICE_TOKEN, now, page_pass=True):
         return _reply_json(401, {"error": t("Access denied.")})
     _, raw = await _body(request, 64000)
     data = _json_dict(raw)

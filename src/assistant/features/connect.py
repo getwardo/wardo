@@ -29,8 +29,10 @@ def overview() -> Message:
     else:
         lines.append(t("➕ Bank (read only, Europe): set it up with me, about 10 minutes, once."))
         buttons.append((t("💳 Set up my bank"), "cn:3"))
-    lines.append(t("✅ Voice messages and live voice") if settings.OPENAI_API_KEY else
-                 t("➕ Voice messages and live voice: needs an OpenAI key, `./wardo setup voice` on the server."))
+    lines.append(t("✅ Live voice: /voice") if settings.VOICE_API_KEY and settings.VOICE_TOKEN else
+                 t("➕ Live voice: needs a Gemini key, `./wardo setup voice` on the server."))
+    lines.append(t("✅ Voice messages") if settings.OPENAI_API_KEY else
+                 t("➕ Voice messages: need an OpenAI key, `./wardo setup voice` on the server."))
     if settings.ASK_TOKEN or settings.VOICE_TOKEN:
         lines.append(t("📱 Siri and the live voice page: reachable from your phone through Tailscale (see the install "
                        "guide)."))

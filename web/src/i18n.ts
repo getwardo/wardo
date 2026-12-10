@@ -23,9 +23,10 @@ export const FR: Record<string, string> = {
   "Connection lost.": "Connexion perdue.",
   "OpenAI error": "Erreur OpenAI",
   "OpenAI refused the connection ({status})": "OpenAI refuse la connexion ({status})",
+  "Google refused the connection ({status})": "Google refuse la connexion ({status})",
   "Error {status}": "Erreur {status}",
-  "Open this page from its iOS Shortcut: the token is missing.":
-    "Ouvre cette page depuis son Raccourci iOS : le jeton manque.",
+  "Open this page with /voice in Telegram (or its iOS Shortcut): the token is missing.":
+    "Ouvre cette page avec /voix dans Telegram (ou son Raccourci iOS) : le jeton manque.",
   "{m}:{ss} · {left} min left": "{m}:{ss} · reste {left} min",
   // instructions for the voice model, sent with response.create
   "Tell the user in one sentence that about one minute of the call is left.":

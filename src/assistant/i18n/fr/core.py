@@ -22,7 +22,8 @@ MESSAGES = {
     "search.\n"
     "✈️📦 I watch your flights (delay, gate) and your parcels (delivery) taken from emails; ask me “where is my "
     "parcel?”.\n"
-    "🎙 You can also send me a voice message, or talk to me from your phone: “Hey Siri, {name}”.":
+    "🎙 /voice — talk with me live (voice call opened from Telegram). You can also send me a voice message, or "
+    "talk to me from your phone: “Hey Siri, {name}”.":
         "Commandes :\n"
         "/connecter — tes connexions : agenda, documents, banque, voix\n"
         "/historique — chargement de tes anciens mails (pause, reprise)\n"
@@ -46,7 +47,8 @@ MESSAGES = {
         "recherche plus poussée.\n"
         "✈️📦 Je surveille tes vols (retard, porte) et tes colis (livraison) tirés des mails ; demande-moi « où "
         "en est mon colis ? ».\n"
-        "🎙 Tu peux aussi m'envoyer un vocal, ou me parler depuis ton téléphone : « Dis Siri, {name} ».",
+        "🎙 /voix — me parler en direct (appel vocal ouvert depuis Telegram). Tu peux aussi m'envoyer un vocal, ou "
+        "me parler depuis ton téléphone : « Dis Siri, {name} ».",
     "Already done": "Déjà fait",
     "Error": "Erreur",
     "⚠️ Action failed: {error}": "⚠️ Action impossible : {error}",
@@ -68,14 +70,27 @@ MESSAGES = {
     "I can't think right now, try again in a few minutes.":
         "Je n'arrive pas à réfléchir pour l'instant, réessaie dans quelques minutes.",
     # channels/voice.py
-    "{name} is not configured (token or OpenAI key missing).":
-        "{name} n'est pas configuré (jeton ou clé OpenAI manquants).",
+    "{name} is not configured (token or key of the voice model missing).":
+        "{name} n'est pas configuré (jeton ou clé du modèle vocal manquants).",
+    "Google refuses the call ({status}): {message}": "Google refuse l'appel ({status}) : {message}",
+    "Google unreachable: try again in a moment.": "Google injoignable : réessaie dans un instant.",
     "Many calls this hour: try again a bit later.": "Beaucoup d'appels cette heure-ci : réessaie un peu plus tard.",
     "{name}'s cap of {minutes} min reached today. Siri and Telegram still work.":
         "Plafond de {minutes} min de {name} atteint aujourd'hui. Siri et Telegram marchent toujours.",
     "OpenAI refuses the call ({status}): {message}": "OpenAI refuse l'appel ({status}) : {message}",
     "OpenAI unreachable: try again in a moment.": "OpenAI injoignable : réessaie dans un instant.",
     "Unknown call.": "Appel inconnu.",
+    "Nothing to send.": "Rien à envoyer.",
+    "Sent to Telegram.": "Envoyé dans Telegram.",
+    "The voice call is not set up (VOICE_URL, ASSISTANT_VOICE_TOKEN or the key of the voice model missing).":
+        "L'appel vocal n'est pas configuré (il manque VOICE_URL, ASSISTANT_VOICE_TOKEN ou la clé du modèle vocal).",
+    "🎙 Talk to {name}: tap the button (Tailscale connected). The link in the second button works "
+    "once, for 5 minutes.":
+        "🎙 Parler à {name} : touche le bouton (Tailscale connecté). Le lien du second bouton sert une fois, "
+        "pendant 5 minutes.",
+    "🎙 Talk": "🎙 Parler",
+    "Open in the browser": "Ouvrir dans le navigateur",
+    "Link expired or already used: type /voice again.": "Lien expiré ou déjà utilisé : refais /voix.",
     "I didn't get an answer for now: ask me the question again a bit later.":
         "Je n'ai pas obtenu de réponse pour l'instant : repose-moi la question un peu plus tard.",
     "I didn't understand the question.": "Je n'ai pas compris la question.",

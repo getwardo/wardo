@@ -44,7 +44,7 @@
   <img src="https://img.shields.io/badge/Siri-000000?logo=apple&logoColor=white" alt="Siri">
   <img src="https://img.shields.io/badge/Your%20bank%20(PSD2)-0B7A75" alt="Your bank, read only">
   <img src="https://img.shields.io/badge/Claude-D97757?logo=anthropic&logoColor=white" alt="Claude">
-  <img src="https://img.shields.io/badge/OpenAI%20voice-412991" alt="OpenAI Realtime voice">
+  <img src="https://img.shields.io/badge/Gemini%20Live%20voice-1A73E8?logo=googlegemini&logoColor=white" alt="Gemini Live voice">
 </p>
 
 <br />
@@ -61,7 +61,7 @@
 |---|---|
 | **📬 Follows up for you**<br>Every new email is sorted. Orders, refunds, replies you expect or owe, invoices and appointments become follow-ups, and each morning Wardo tells you what is late, with one-tap buttons. | **🧠 Remembers everything**<br>Years of emails and attachments (PDFs, scans, contracts, tickets) and your chosen Drive folders, searchable in plain language, with the source cited. |
 | **📅 Knows your calendar**<br>Google Calendar plus the flights, trains, hotels and appointments found in your emails. "When am I free on Thursday?" Changes come as buttons. | **💳 Watches your money, read only**<br>Bank transactions through PSD2: learnt categories, duplicates, big spending, new direct debits, low balance, a monthly report. It can never move money. |
-| **⏰ Reminds you before it matters**<br>The evening before a trip, two hours before an appointment, flight delays and gate changes, parcel deliveries, and the reminders you ask for. | **🎙 Talks with you**<br>Telegram (text and voice messages), a Siri shortcut, and a live voice conversation from your phone. Same brain, same tools, same rules. |
+| **⏰ Reminds you before it matters**<br>The evening before a trip, two hours before an appointment, flight delays and gate changes, parcel deliveries, and the reminders you ask for. | **🎙 Talks with you**<br>Telegram (text and voice messages), a Siri shortcut, and a live voice call opened with `/voice`. Same brain, same tools, same rules. |
 | **✍️ Drafts, never sends**<br>Reminder emails and replies land in your Gmail drafts, in the right thread, ready for you to review. | **🔎 Searches the web**<br>Opening hours, practical information, news, without ever putting anything personal in a query. One tap to dig deeper. |
 
 ## 🛡️ Built to be trusted
@@ -91,7 +91,7 @@ calendar, Drive, bank and voice. Full guide: [docs/INSTALL.md](docs/INSTALL.md).
 ## 💸 What it costs
 
 Wardo is free. You pay the APIs you use, with your own keys: a question costs under a cent, a live voice minute
-about six cents, and a daily cap stops background work before it gets expensive. `/cost` shows your month.
+about two cents, and a daily cap stops background work before it gets expensive. `/cost` shows your month.
 
 ## 🧭 Roadmap
 
@@ -104,7 +104,7 @@ about six cents, and a daily cap stops background work before it gets expensive.
 ## 🧱 Under the hood
 
 Python 3.14 · Postgres 18 + pgvector · FastAPI · Claude (Haiku and Sonnet) · local multilingual embeddings ·
-OpenAI Realtime for live voice · a tiny TypeScript voice page · extensions for your own features.
+Gemini Live for live voice · a tiny TypeScript voice page · extensions for your own features.
 Layers, rules and design choices: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## 🤝 Contributing

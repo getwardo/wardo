@@ -3,20 +3,21 @@
 // The server clock is authoritative (voice.heartbeat): the page only warns and hangs up earlier.
 import { acknowledge, addTurn, payload, resetJournal } from "./journal";
 import { t } from "./i18n";
-import { RealtimeLink } from "./link";
+import { GeminiLink, unlockAudio } from "./gemini";
+import { RealtimeLink, type LinkHandlers, type VoiceLink } from "./link";
 import { isCompletedCall, type ClientEvent, type FunctionCallItem, type ServerEvent } from "./realtime";
 import { api, type JournalRequest, type JournalResponse } from "./server";
-import { ASK_TOOL, askAssistant, HANGUP_TOOL, UNKNOWN_TOOL, type ToolOutput } from "./tools";
+import { ASK_TOOL, askAssistant, COPY_TOOL, copyToTelegram, HANGUP_TOOL, UNKNOWN_TOOL, type ToolOutput } from "./tools";
 import { btn, formatClock, out, renderButton, separatorIfNeeded, setState, setTime, show } from "./ui";
 import { addTranscribeUsage, addUsage, resetUsage } from "./usage";
 import { keepScreenOn, releaseScreen } from "./wakelock";
 
 const HEARTBEAT_MS = 15000;
 const BYE = t("See you soon.");
-export const NO_TOKEN = t("Open this page from its iOS Shortcut: the token is missing.");
+export const NO_TOKEN = t("Open this page with /voice in Telegram (or its iOS Shortcut): the token is missing.");
 
 let token = "";
-let link: RealtimeLink | null = null;
+let link: VoiceLink | null = null;
 let mic: MediaStream | null = null;
 
 let sid = 0;                 // voice_sessions.id; 0 outside a call
@@ -61,6 +62,8 @@ async function handleCalls(calls: FunctionCallItem[]): Promise<void> {
         res = { ok: true };
       } else if (c.name === ASK_TOOL) {
         res = await askAssistant(c, async (question) => (await api(token, "/voice/ask", { session_id: sid, question })).answer);
+      } else if (c.name === COPY_TOOL) {
+        res = await copyToTelegram(c, async (text) => (await api(token, "/voice/copy", { session_id: sid, text })).answer);
       } else {
         res = UNKNOWN_TOOL;
       }
@@ -152,11 +155,12 @@ export async function start(): Promise<void> {
   setState(t("Connecting…"));
   try {
     out.play().catch(() => {});  // unlocks playback on iOS (user gesture)
+    unlockAudio();               // same for Web Audio (Gemini voice), before any await
     mic = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     const s = await api(token, "/voice/session");
     sid = s.session_id; maxS = s.max_seconds; idleS = s.idle_seconds || 60;
-    link = new RealtimeLink(mic, {
+    const handlers: LinkHandlers = {
       onTrack: (stream) => { out.srcObject = stream; },
       onConnectionStateChange: () => {
         if (link && (link.connectionState === "failed" || link.connectionState === "closed")) void hangup(t("Connection lost."));
@@ -164,7 +168,9 @@ export async function start(): Promise<void> {
       onEvent,
       onOpen: () => send({ type: "response.create",
         response: { instructions: t("Greet the user in four words at most, for example “Yes, I'm listening.”") } }),
-    });
+    };
+    link = s.provider === "gemini" && s.ws_url ? new GeminiLink(mic, s.ws_url, s.model, handlers)
+      : new RealtimeLink(mic, handlers);
     await link.connect(s.client_secret);
     live = true;
     startedAt = lastActivity = Date.now();

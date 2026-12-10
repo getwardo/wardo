@@ -15,9 +15,9 @@ from assistant.features import commands
 PREFIXES = {"d", "cz", "ay", "an", "e", "x", "s", "c", "i", "gy", "gn", "dy", "dn", "by", "bn", "ly", "ln", "lr",
             "lk", "rs", "rk", "rx", "fm", "fo", "fv", "fu", "fy", "fn", "ta", "td", "hp", "hr", "cn", "bc", "bb"}
 COMMANDS = {"/start", "/help", "/followups", "/tasks", "/review", "/memory", "/google", "/bank", "/location",
-            "/reminders", "/agenda", "/cost", "/budget", "/history", "/connect"}
+            "/reminders", "/agenda", "/cost", "/budget", "/history", "/connect", "/voice"}
 FRENCH = {"/aide", "/suivis", "/taches", "/bilan", "/memoire", "/banque", "/lieu", "/rappels", "/cout",  # in French
-          "/historique", "/connecter"}
+          "/historique", "/connecter", "/voix"}
 ME = 42  # TELEGRAM_CHAT_ID of the tests (conftest)
 
 

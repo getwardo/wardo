@@ -12,7 +12,15 @@ export interface LinkHandlers {
   onOpen(): void;
 }
 
-export class RealtimeLink {
+/** What call.ts needs from a connection to the voice model (OpenAI WebRTC here, Gemini WebSocket: gemini.ts). */
+export interface VoiceLink {
+  readonly connectionState: string;  // "failed" or "closed": the call is over
+  connect(secret: string): Promise<void>;
+  send(ev: ClientEvent): void;
+  close(): void;
+}
+
+export class RealtimeLink implements VoiceLink {
   private readonly pc: RTCPeerConnection;
   private readonly dc: RTCDataChannel;
 

@@ -138,7 +138,8 @@ def test_voice_page(client):
         assert (r.status_code, r.text) == (200, f"content of {name}")
         assert r.headers["content-type"] == f"{ctype}; charset=utf-8"
         assert r.headers["content-security-policy"] == (
-            "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.openai.com; "
+            "default-src 'none'; script-src 'self'; style-src 'self'; "
+            "connect-src 'self' https://api.openai.com wss://generativelanguage.googleapis.com; "
             "media-src 'self' blob: mediastream:; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; "
             "form-action 'none'; frame-ancestors 'none'")
         assert r.headers["x-content-type-options"] == "nosniff" and r.headers["referrer-policy"] == "no-referrer"
@@ -174,6 +175,28 @@ def test_voice_routes(client, monkeypatch):
     assert r.status_code == 409 and r.json() == {"error": "daily cap reached"}
 
 
+def test_voice_open_then_pass(client, monkeypatch):
+    from assistant.features import voice_access
+    monkeypatch.setattr(voice, "start", lambda: {"session_id": 7, "client_secret": "ek"})
+    monkeypatch.setattr(voice, "copy", lambda sid, text: f"sent {sid} {text}")
+    code = voice_access.new_code()
+    r = client.post("/voice/open", content=json.dumps({"code": code}), headers=h(token=None))
+    assert r.status_code == 200
+    page = r.json()["token"]
+    assert client.post("/voice/session", content="{}", headers=h(token=page)).status_code == 200
+    r = client.post("/voice/copy", content=json.dumps({"session_id": 7, "text": "hi"}), headers=h(token=page))
+    assert r.json() == {"answer": "sent 7 hi"}
+    # the code was used once; another identity is refused even with a fresh code; refusals are counted
+    r = client.post("/voice/open", content=json.dumps({"code": code}), headers=h(token=None))
+    assert r.status_code == 401 and "/voice" in r.json()["error"]
+    r = client.post("/voice/open", content=json.dumps({"code": voice_access.new_code()}),
+                    headers=h(token=None, who="other@example.com"))
+    assert r.status_code == 401
+    assert client.post("/voice/session", content="{}", headers=h(token=page, who="other@example.com")).status_code == 401
+    assert client.post("/voice/open", content="[]", headers=h(token=None)).status_code == 400
+    assert len(api._failures) >= 2
+
+
 def test_voice_refused_without_a_token(client, monkeypatch, cfg):
     monkeypatch.setattr(voice, "start", lambda: pytest.fail("never without a token"))
     for headers in (h(token=None), h(token="siri-token"), h(token="voice-token", who="other@example.com")):
@@ -181,6 +204,11 @@ def test_voice_refused_without_a_token(client, monkeypatch, cfg):
         assert r.status_code == 401 and r.json() == {"error": "Access denied."}
     monkeypatch.setattr(cfg, "VOICE_TOKEN", "")  # token removed: every /voice/* route refuses
     assert client.post("/voice/session", content="{}", headers=h(token="")).status_code == 401
+    from assistant.features import voice_access
+    page = voice_access.new_pass()  # even a pass, and /voice/open
+    assert client.post("/voice/session", content="{}", headers=h(token=page)).status_code == 401
+    r = client.post("/voice/open", content=json.dumps({"code": voice_access.new_code()}), headers=h(token=None))
+    assert r.status_code == 401
 
 
 def test_bank_callback(client, monkeypatch, cfg):

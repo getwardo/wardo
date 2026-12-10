@@ -3,7 +3,7 @@
 The assistant runs on your own server (a small VPS is enough: 2 vCPU, 4 GB of RAM, 20 GB of disk) with Docker. It
 reads your email, calendar, documents and bank account, talks to you on Telegram, by voice message, through Siri
 and through a live voice page on your phone. Your data stays in your Postgres database; text is sent to the model
-providers (Anthropic, and OpenAI for voice) when they work on it; the embeddings for search are computed locally.
+providers (Anthropic; Google and OpenAI for voice) when they work on it; the embeddings for search are computed locally.
 
 Count about twenty minutes for a first install with Gmail and Telegram, then add the other connectors when you want
 them (`/connect` on Telegram, docs/CONNECTORS.md).
@@ -70,9 +70,11 @@ Your server is then at `https://<machine>.<tailnet>.ts.net:8443` from your phone
   `https://<host>:8443/ask`, method POST, header `Authorization: Bearer <ASSISTANT_ASK_TOKEN>`, JSON body with the
   key `text` = the dictated text, then "Speak text" with the result. Optional key `tz` (time zone of the phone) to
   follow your location when travelling.
-- **Live voice** (needs `OPENAI_API_KEY`): open `https://<host>:8443/voice#<ASSISTANT_VOICE_TOKEN>` (the token after
-  `#` never reaches the server; the page removes it from the address bar). A shortcut "Open URLs" with that address
-  makes it one tap or one Siri phrase away. Allow the microphone for the site.
+- **Live voice** (needs `GEMINI_API_KEY`, `./wardo setup voice`): set `VOICE_URL=https://<host>:8443/voice`, then
+  type `/voice` on Telegram and tap "🎙 Talk": the call opens inside Telegram and starts by itself (allow the
+  microphone the first time). "Open in the browser" is the fallback, a link that works once for 5 minutes; no
+  permanent token ever goes through Telegram. Without Telegram: a shortcut "Open URLs" with
+  `https://<host>:8443/voice#<ASSISTANT_VOICE_TOKEN>` (the token after `#` never reaches the server).
 
 ## 6. Costs
 
@@ -81,8 +83,8 @@ You pay the APIs you use, at their prices:
   several searches costs under one cent; a web search adds one cent. `LLM_DAILY_BUDGET` (5 $ by default) stops
   background work for the day when reached; conversation, drafts and the review are never blocked. `/cost` shows
   the month.
-- OpenAI (optional): voice messages (fraction of a cent per minute), live voice (about 6 cents per minute, capped by
-  `VOICE_DAY_MINUTES`).
+- Google (optional): live voice with Gemini Live, about 2 cents per minute (measured), capped by `VOICE_DAY_MINUTES`.
+- OpenAI (optional): voice messages, a fraction of a cent per minute.
 - FlightAware (optional): half a cent per flight status request, capped per month.
 
 ## 7. Backups

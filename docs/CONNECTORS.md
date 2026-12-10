@@ -88,11 +88,19 @@ can be corrected in conversation ("Picard is groceries").
 
 ## Voice (optional)
 
-`OPENAI_API_KEY` (platform.openai.com) enables:
-- Telegram voice messages, transcribed (`STT_MODEL`); the audio is not kept.
-- The live voice page (`ASSISTANT_VOICE_TOKEN`, see docs/INSTALL.md): the phone talks to OpenAI Realtime directly
-  (WebRTC); the server only hands out a short-lived key and answers the questions with the same brain as Telegram.
-  Capped by `VOICE_DAY_MINUTES` and `VOICE_SESSION_MINUTES`.
+- **Live voice** (`GEMINI_API_KEY`, aistudio.google.com/apikey, in a project with billing turned on: on the free
+  tier Google may use your conversations): type `/voice` on Telegram and tap "🎙 Talk". The page opens inside
+  Telegram (Mini App; Telegram signs who you are, the server checks it) and the call starts by itself; "Open in the
+  browser" is a single-use link valid 5 minutes. The phone talks to Gemini Live directly (WebSocket): the server
+  only hands out a single-use token with the whole session locked inside (instructions, tools, voice) and answers
+  the questions with the same brain as Telegram. Wardo keeps talking while the brain searches; your calendar of
+  the next three days, reminders and tasks are loaded at the start of the call, so simple questions are answered
+  at once. "Send me that on Telegram" copies a text to your chat. Needs `ASSISTANT_VOICE_TOKEN` and `VOICE_URL`
+  (see docs/INSTALL.md). Capped by `VOICE_DAY_MINUTES`; a call lasts at most 9 min 30 (Gemini connections close
+  after about 10 minutes). `VOICE_MODEL=gpt-realtime-2.1-mini` with `OPENAI_API_KEY` uses OpenAI Realtime instead
+  (WebRTC), with nothing else to change.
+- **Voice messages** (`OPENAI_API_KEY`, platform.openai.com): Telegram voice messages, transcribed (`STT_MODEL`);
+  the audio is not kept.
 
 ## Siri (optional)
 
