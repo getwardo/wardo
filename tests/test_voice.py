@@ -160,6 +160,7 @@ def test_gemini_setup_locked_in_the_token(monkeypatch, cfg):
     monkeypatch.setattr(cfg, "VOICE_MODEL", "gemini-4-live")
     monkeypatch.setattr(cfg, "GEMINI_VOICE", "Kore")
     monkeypatch.setattr(voice, "briefing", lambda: "")
+    monkeypatch.setattr(voice.profile, "_saved_gender", lambda: "")  # no choice on Telegram: the forced voice
     s = voice._gemini_setup()
     assert s["model"] == "models/gemini-4-live"
     assert s["generationConfig"]["responseModalities"] == ["AUDIO"]
@@ -190,6 +191,7 @@ def test_gemini_call_start(monkeypatch, cfg):
     monkeypatch.setattr(voice, "tick", lambda: None)
     monkeypatch.setattr(voice, "briefing", lambda: "")
     monkeypatch.setattr(voice, "used_today", lambda c: 0)
+    monkeypatch.setattr(voice.profile, "_saved_gender", lambda: "")
     monkeypatch.setattr(voice.db, "conn", _FakeConn)
     monkeypatch.setattr(voice.db.voice, "count_last_hour", lambda c: 0)
     monkeypatch.setattr(voice.db.voice, "create", lambda c, model, max_s: 9)

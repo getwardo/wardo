@@ -18,6 +18,7 @@ from . import (
                facts,
                followups,
                history,
+               profile,
                reminders,
                review,
                todos,
@@ -30,12 +31,13 @@ from .conversation import deep
 COMMANDS: tuple[Command, ...] = (
     *followups.COMMANDS, *todos.COMMANDS, *review.COMMANDS, *facts.COMMANDS, *agenda.COMMANDS, *banking.COMMANDS,
     *where.COMMANDS, *reminders.COMMANDS, *usage.COMMANDS, *history.COMMANDS, *connect.COMMANDS,
-    *voice_access.COMMANDS,
+    *voice_access.COMMANDS, *profile.COMMANDS,
     *extensions.collect("commands"),
 )
 BUTTONS: tuple[Button, ...] = (
     *followups.BUTTONS, *deep.BUTTONS, *actions.BUTTONS, *agenda.BUTTONS, *drive.BUTTONS, *banking.BUTTONS,
     *where.BUTTONS, *reminders.BUTTONS, *facts.BUTTONS, *todos.BUTTONS, *history.BUTTONS, *connect.BUTTONS, *bank_setup.BUTTONS,
+    *profile.BUTTONS,
     *extensions.collect("buttons"),
 )
 INTERCEPTS: tuple[Intercept, ...] = (*banking.INTERCEPTS, agenda.INTERCEPT, *bank_setup.INTERCEPTS,

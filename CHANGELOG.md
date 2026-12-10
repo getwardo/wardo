@@ -14,6 +14,8 @@ version may need a step described here.
 - The calendar of the next three days, reminders and tasks are loaded at the start of a call: simple questions are
   answered at once; Wardo keeps talking while the brain searches the rest.
 - "Send me that on Telegram" during a call.
+- Choose the voice (female or male: buttons under `/voice`, `VOICE_GENDER`) and the assistant's name (`/name`,
+  `ASSISTANT_NAME`), both from Telegram without a restart. "Thanks" with any name hangs up.
 
 ## 0.2.0 (2026-12-09)
 

@@ -15,7 +15,7 @@ from ..channels.telegram import router
 from ..channels.telegram.outbox import send
 from ..connectors import registry
 from ..connectors.base import Job
-from ..features import alerts, archive, banking, facts, history, jobs
+from ..features import alerts, archive, banking, facts, history, jobs, profile
 from ..i18n import t
 from ..llm.costs import BudgetExceeded
 from ..scheduler import Scheduler
@@ -127,6 +127,7 @@ def archive_loop():
 
 
 def run() -> None:
+    profile.load()  # name chosen on Telegram (/name), before any message
     log.info("starting (%s, polling every %ss, review at %sh)", settings.GMAIL_USER, settings.POLL_SECONDS,
              settings.REVIEW_HOUR)
     sched = Scheduler(all_jobs(), emit=alerts.handle, default_every=settings.POLL_SECONDS, on_error=on_error,

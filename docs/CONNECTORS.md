@@ -95,7 +95,9 @@ can be corrected in conversation ("Picard is groceries").
   only hands out a single-use token with the whole session locked inside (instructions, tools, voice) and answers
   the questions with the same brain as Telegram. Wardo keeps talking while the brain searches; your calendar of
   the next three days, reminders and tasks are loaded at the start of the call, so simple questions are answered
-  at once. "Send me that on Telegram" copies a text to your chat. Needs `ASSISTANT_VOICE_TOKEN` and `VOICE_URL`
+  at once. "Send me that on Telegram" copies a text to your chat. Female or male voice: buttons under `/voice`
+  (or `VOICE_GENDER`); the assistant's name: `/name Friday` (or `ASSISTANT_NAME`), and "thanks" with any name
+  hangs up. Needs `ASSISTANT_VOICE_TOKEN` and `VOICE_URL`
   (see docs/INSTALL.md). Capped by `VOICE_DAY_MINUTES`; a call lasts at most 9 min 30 (Gemini connections close
   after about 10 minutes). `VOICE_MODEL=gpt-realtime-2.1-mini` with `OPENAI_API_KEY` uses OpenAI Realtime instead
   (WebRTC), with nothing else to change.

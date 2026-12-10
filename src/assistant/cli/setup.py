@@ -270,6 +270,11 @@ def voice(env: EnvFile) -> None:
         say("The voice page is reached from your phone through Tailscale (see docs/INSTALL.md), e.g. "
             "https://<machine>.<tailnet>.ts.net:8443/voice")
         env.set("VOICE_URL", ask("Address of the voice page (Enter to set it later)", env.get("VOICE_URL")))
+        env.set("ASSISTANT_NAME", ask("Name of your assistant (you hang up with “thanks <name>”; /name on Telegram "
+                                      "changes it later)", env.get("ASSISTANT_NAME") or "Wardo"))
+        male = yes("Male voice? (otherwise female; buttons under /voice change it later)",
+                   env.get("VOICE_GENDER") == "male")
+        env.set("VOICE_GENDER", "male" if male else "female")
     say("Voice messages on Telegram are transcribed by OpenAI (a fraction of a cent a minute): "
         "https://platform.openai.com/api-keys")
     if yes("Set up voice messages?", default=not env.get("OPENAI_API_KEY")):

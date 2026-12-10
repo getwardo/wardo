@@ -13,11 +13,11 @@ from assistant.features import commands
 
 # Button prefixes and commands of the core (an extension adds nothing here: its commands have their own tests).
 PREFIXES = {"d", "cz", "ay", "an", "e", "x", "s", "c", "i", "gy", "gn", "dy", "dn", "by", "bn", "ly", "ln", "lr",
-            "lk", "rs", "rk", "rx", "fm", "fo", "fv", "fu", "fy", "fn", "ta", "td", "hp", "hr", "cn", "bc", "bb"}
+            "lk", "rs", "rk", "rx", "vg", "fm", "fo", "fv", "fu", "fy", "fn", "ta", "td", "hp", "hr", "cn", "bc", "bb"}
 COMMANDS = {"/start", "/help", "/followups", "/tasks", "/review", "/memory", "/google", "/bank", "/location",
-            "/reminders", "/agenda", "/cost", "/budget", "/history", "/connect", "/voice"}
+            "/reminders", "/agenda", "/cost", "/budget", "/history", "/connect", "/voice", "/name"}
 FRENCH = {"/aide", "/suivis", "/taches", "/bilan", "/memoire", "/banque", "/lieu", "/rappels", "/cout",  # in French
-          "/historique", "/connecter", "/voix"}
+          "/historique", "/connecter", "/voix", "/nom"}
 ME = 42  # TELEGRAM_CHAT_ID of the tests (conftest)
 
 

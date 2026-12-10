@@ -22,6 +22,7 @@ MESSAGES = {
     "search.\n"
     "✈️📦 I watch your flights (delay, gate) and your parcels (delivery) taken from emails; ask me “where is my "
     "parcel?”.\n"
+    "/name — my name (/name Friday to change it)\n"
     "🎙 /voice — talk with me live (voice call opened from Telegram). You can also send me a voice message, or "
     "talk to me from your phone: “Hey Siri, {name}”.":
         "Commandes :\n"
@@ -47,6 +48,7 @@ MESSAGES = {
         "recherche plus poussée.\n"
         "✈️📦 Je surveille tes vols (retard, porte) et tes colis (livraison) tirés des mails ; demande-moi « où "
         "en est mon colis ? ».\n"
+        "/nom — mon nom (/nom Vendredi pour le changer)\n"
         "🎙 /voix — me parler en direct (appel vocal ouvert depuis Telegram). Tu peux aussi m'envoyer un vocal, ou "
         "me parler depuis ton téléphone : « Dis Siri, {name} ».",
     "Already done": "Déjà fait",
@@ -89,6 +91,20 @@ MESSAGES = {
         "🎙 Parler à {name} : touche le bouton (Tailscale connecté). Le lien du second bouton sert une fois, "
         "pendant 5 minutes.",
     "🎙 Talk": "🎙 Parler",
+    "Female voice": "Voix féminine",
+    "Male voice": "Voix masculine",
+    "Female voice from the next call": "Voix féminine dès le prochain appel",
+    "Male voice from the next call": "Voix masculine dès le prochain appel",
+    "I'm called {name}. To change it: /name Friday (letters, 24 at most). Your bot's name in the "
+    "Telegram list is changed in @BotFather.":
+        "Je m'appelle {name}. Pour changer : /nom Vendredi (lettres, 24 au plus). Le nom de ton bot dans la liste "
+        "Telegram se change dans @BotFather.",
+    "This name does not suit: letters, spaces or hyphens, 24 at most.":
+        "Ce nom ne convient pas : lettres, espaces ou traits d'union, 24 au plus.",
+    "From now on I'm {name}: say “thanks {name}” to hang up a call. Your bot's name in the Telegram "
+    "list is changed in @BotFather.":
+        "Désormais je m'appelle {name} : dis « merci {name} » pour raccrocher un appel. Le nom de ton bot dans la "
+        "liste Telegram se change dans @BotFather.",
     "Open in the browser": "Ouvrir dans le navigateur",
     "Link expired or already used: type /voice again.": "Lien expiré ou déjà utilisé : refais /voix.",
     "I didn't get an answer for now: ask me the question again a bit later.":

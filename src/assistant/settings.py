@@ -85,8 +85,9 @@ class Settings(BaseModel):
     VOICE_TOKEN: str = Field("", alias="ASSISTANT_VOICE_TOKEN", repr=False)
     # live voice model; empty: gemini-4-live with a Gemini key, otherwise gpt-realtime-2.1-mini (_voice_model)
     VOICE_MODEL: str = ""
-    VOICE_VOICE: str = "marin"  # OpenAI voice; Gemini: GEMINI_VOICE
-    GEMINI_VOICE: str = ""  # Gemini Live voice (empty: default voice of the language)
+    VOICE_GENDER: str = "female"  # female | male: voice of the calls (features/profile; /voice buttons win)
+    VOICE_VOICE: str = ""  # exact OpenAI voice (empty: by VOICE_GENDER, marin / cedar)
+    GEMINI_VOICE: str = ""  # exact Gemini Live voice (empty: by VOICE_GENDER, sulafat / achird)
     VOICE_TRANSCRIBE: str = "gpt-4o-mini-transcribe"  # subtitles and Telegram copy
     VOICE_DAY_MINUTES: int = 30
     VOICE_SESSION_MINUTES: int = 15

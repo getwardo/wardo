@@ -75,6 +75,7 @@ def test_telegram_buttons_open_pages():
 
 def test_voice_command(monkeypatch, cfg):
     sent = []
+    monkeypatch.setattr(va.profile, "_saved_gender", lambda: "male")
     monkeypatch.setattr(va, "notify", lambda m: sent.append(m))
     monkeypatch.setattr(cfg, "VOICE_URL", "")
     va._cmd_voice([])
@@ -84,7 +85,8 @@ def test_voice_command(monkeypatch, cfg):
     monkeypatch.setattr(cfg, "VOICE_MODEL", "gemini-4-live")
     monkeypatch.setattr(cfg, "GEMINI_API_KEY", "gk")
     va._cmd_voice([])
-    (talk,), (link,) = sent[-1].buttons
+    (talk,), (link,), (female, male) = sent[-1].buttons
+    assert (female, male) == (("Female voice", "vg:0"), ("✓ Male voice", "vg:1"))
     assert talk[1] == APP + "https://h:8443/voice"
     assert link[1].startswith(LINK + "https://h:8443/voice#c=")
     assert "voice-token" not in str(sent[-1])  # never the permanent token in Telegram

@@ -22,6 +22,7 @@ from urllib.parse import parse_qsl
 from ..channels.base import Command, Message, app_button, kb, link_button, notify
 from ..i18n import t
 from ..settings import settings
+from . import profile
 
 CODE_TTL = 300        # s: a /voice link
 PASS_TTL = 4 * 3600   # s: the page, once opened (reloads included)
@@ -106,7 +107,8 @@ def _cmd_voice(args: list[str]) -> None:
     notify(Message(t("🎙 Talk to {name}: tap the button (Tailscale connected). The link in the second button works "
                      "once, for 5 minutes.", name=settings.ASSISTANT_NAME),
                    buttons=kb([app_button(t("🎙 Talk"), url)],
-                              [link_button(t("Open in the browser"), f"{url}#c={new_code()}")])))
+                              [link_button(t("Open in the browser"), f"{url}#c={new_code()}")],
+                              profile.voice_buttons())))
 
 
 COMMANDS = (Command(("/voice", "/voix"), _cmd_voice),)

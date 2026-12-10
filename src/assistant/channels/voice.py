@@ -23,7 +23,7 @@ from datetime import UTC, datetime, time, timedelta
 import httpx
 
 from .. import clock, db
-from ..features import reminders, usage
+from ..features import profile, reminders, usage
 from ..features.agenda import agenda_lines
 from ..i18n import language_name, t
 from ..llm import costs
@@ -83,8 +83,9 @@ send_to_telegram with the exact text to send, taken from the conversation (figur
 then say in a few words that it is sent. Never call it otherwise.
 For the rest (general knowledge, an idea, a calculation, plain conversation), answer yourself, briefly.
 If you do not understand well, ask them to repeat.
-When they wrap up ("thanks {name}", "that's all", "goodbye", "hang up"), say goodbye in a few words then call the
-hang_up tool.
+Your name is {name}; the transcription may distort it (another close name, or none): answer to it all the same.
+When they wrap up ("thanks {name}", "thanks" or "thank you" with any name or none, "that's all", "goodbye", "hang
+up"), say goodbye in a few words then call the hang_up tool.
 Context: they are in {city}; it is {now}.{briefing}"""
 
 TOOLS = [
@@ -176,9 +177,8 @@ def _gemini_setup() -> dict:
         if isinstance(params, dict) and params.get("properties"):
             d["parameters"] = params
         decls.append(d)
-    speech: dict = {"languageCode": settings.LANGUAGE}
-    if settings.GEMINI_VOICE:
-        speech["voiceConfig"] = {"prebuiltVoiceConfig": {"voiceName": settings.GEMINI_VOICE}}
+    speech = {"languageCode": settings.LANGUAGE,
+              "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": profile.voice_name("gemini")}}}
     return {
         "model": f"models/{settings.VOICE_MODEL}",
         "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": speech,
@@ -232,7 +232,7 @@ def _session_config(max_seconds: int) -> dict:
                       "noise_reduction": {"type": "near_field"},
                       "turn_detection": {"type": "semantic_vad", "eagerness": "auto",
                                          "create_response": True, "interrupt_response": True}},
-            "output": {"voice": settings.VOICE_VOICE},
+            "output": {"voice": profile.voice_name("openai")},
         },
     }
 
