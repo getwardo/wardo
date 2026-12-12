@@ -30,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC, SITE = ROOT / "blog", ROOT / "site"
 BASE = "https://getwardo.com"
-CSS = "/style.css?v=11"
+CSS = "/style.css?v=12"
 
 
 # --- markdown ----------------------------------------------------------------------------------------------------
@@ -277,9 +277,12 @@ def build() -> list[dict]:
 def write_index(posts: list[dict]) -> None:
     items = "".join(f"""
       <li class="post-item">
-        <time datetime="{p['date']}">{nice(p['date'])}</time>
-        <h2><a href="{p['path']}">{html.escape(p['title'])}</a></h2>
-        <p>{html.escape(p['description'])}</p>
+        <a class="post-thumb" href="{p['path']}" tabindex="-1" aria-hidden="true"><img src="{html.escape(p.get('image') or '/og.png')}" alt="" width="1600" height="840" loading="lazy"></a>
+        <div>
+          <time datetime="{p['date']}">{nice(p['date'])}</time>
+          <h2><a href="{p['path']}">{html.escape(p['title'])}</a></h2>
+          <p>{html.escape(p['description'])}</p>
+        </div>
       </li>""" for p in posts) or '\n      <li class="post-item"><p>First article coming soon.</p></li>'
     body = f"""<section class="section blog-index">
   <div class="wrap narrow">

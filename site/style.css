@@ -484,6 +484,10 @@ code { font: .86em var(--mono); background: var(--surface-2); border-radius: 6px
 .post-item time, .post-meta { font-size: 14.5px; color: var(--muted); }
 .post-item h2 { margin: 6px 0 8px; font-size: 26px; line-height: 1.2; letter-spacing: -.02em; }
 .post-item h2 a { color: var(--text); }
+.post-item { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; align-items: center; }
+.post-thumb img { width: 100%; height: auto; border-radius: 16px; box-shadow: var(--lift); }
+.post-thumb:hover img { transform: translateY(-2px); }
+@media (max-width: 720px) { .post-item { grid-template-columns: 1fr; gap: 18px; } }
 .post { padding: 72px 0 96px; }
 .post-meta { margin-bottom: 18px; }
 .post-toc { margin: 36px 0 0; padding: 20px 24px; background: var(--surface-2); border-radius: 18px; font-size: 15.5px; }
