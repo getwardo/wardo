@@ -475,5 +475,41 @@ code { font: .86em var(--mono); background: var(--surface-2); border-radius: 6px
   .qa details p { padding: 0 18px 20px; }
   .foot-in { grid-template-columns: 1fr 1fr; }
 }
+/* blog (scripts/build-blog.py) */
+.blog-index { padding-top: 88px; }
+.blog-index h1, .post h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.05; letter-spacing: -.03em; }
+.post-lead { margin-top: 20px; font-size: 20px; line-height: 1.55; color: var(--text-2); }
+.post-list { list-style: none; margin: 56px 0 0; padding: 0; }
+.post-item { padding: 28px 0; border-top: 1px solid var(--line); }
+.post-item time, .post-meta { font-size: 14.5px; color: var(--muted); }
+.post-item h2 { margin: 6px 0 8px; font-size: 26px; line-height: 1.2; letter-spacing: -.02em; }
+.post-item h2 a { color: var(--text); }
+.post { padding: 72px 0 96px; }
+.post-meta { margin-bottom: 18px; }
+.post-toc { margin: 36px 0 0; padding: 20px 24px; background: var(--surface-2); border-radius: 18px; font-size: 15.5px; }
+.post-toc p { font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.post-toc ol { margin: 0; padding-left: 20px; }
+.prose { margin-top: 44px; color: var(--text-2); font-size: 18px; line-height: 1.7; }
+.prose > * + * { margin-top: 1.1em; }
+.prose h2 { margin-top: 2em; font-size: 30px; line-height: 1.15; letter-spacing: -.02em; }
+.prose h3 { margin-top: 1.6em; font-size: 22px; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li + li { margin-top: .4em; }
+.prose strong { color: var(--text); }
+.prose a { text-decoration: underline; text-underline-offset: 3px; }
+.prose blockquote { margin-left: 0; padding: 4px 0 4px 20px; border-left: 3px solid var(--teal); color: var(--text); }
+.prose pre { margin-left: 0; margin-right: 0; padding: 18px 20px; overflow-x: auto; background: var(--surface-2); border-radius: 14px; font: 14.5px/1.6 var(--mono); white-space: pre-wrap; }
+.prose pre code { background: none; padding: 0; font: inherit; }
+.prose img { border-radius: 14px; }
+.prose .table { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 15.5px; line-height: 1.45; }
+.prose th, .prose td { padding: 11px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.prose th { background: var(--surface-2); color: var(--text); font-weight: 700; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose td:last-child, .prose th:last-child { white-space: nowrap; }
+.post-cta { margin-top: 64px; padding: 32px; background: var(--t-indigo); border-radius: 24px; }
+.post-cta h2 { font-size: 28px; }
+.post-cta p { margin: 12px 0 22px; color: var(--text-2); }
+@media (max-width: 720px) { .prose { font-size: 17px; } .post-cta { padding: 24px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
 .nowrap { white-space: nowrap; }
