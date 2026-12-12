@@ -8,6 +8,8 @@ never imports an extension (tests/test_import_rules.py).
 Hooks (all optional):
 - commands, buttons, intercepts, replies, photo: what the user drives (features/commands.py);
 - help: lines added to the help (/help);
+- context: function(connection) -> text or None, added to the variable context of each conversation
+  (features/conversation/context.py): what the extension sent the user lately, so that the brain understands it;
 - connectors: connectors added to the registry (connectors/registry.py: tasks and `check`);
 - jobs: function that returns periodic tasks (features/jobs.py);
 - migrations: folder of NNNN_name.sql|py migrations, numbered in the same space as the core's
@@ -50,6 +52,7 @@ class Extension:
     replies: tuple[Any, ...] = ()
     photo: Any = None
     help: str = ""
+    context: Callable[[Any], str | None] | None = None
     connectors: tuple[Any, ...] = ()
     jobs: Callable[[], tuple[Any, ...]] | None = None
     migrations: Path | None = None

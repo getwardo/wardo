@@ -1,12 +1,15 @@
 """Variable context of an exchange: location, follow-ups, calendar, bank, reminders, tasks, message being replied to.
 
 Text seen by the model; the facts are in the instructions (cached)."""
+import logging
 from datetime import datetime, timedelta
 
-from ... import clock, db
+from ... import clock, db, extensions
 from ...connectors.gcal import client as gcal
 from .. import banking, reminders, where
 from ..agenda import agenda_lines, fmt_event
+
+log = logging.getLogger(__name__)
 
 
 def build(c, replied: dict | None) -> str:
@@ -43,6 +46,14 @@ def build(c, replied: dict | None) -> str:
     todos = db.todos.open_by_id(c)
     parts.append("Open tasks:\n" + ("\n".join(
         f"- todo_id={t['id']} {t['text']}" + (f" (before {t['due']})" if t["due"] else "") for t in todos) or "(none)"))
+    for ext in extensions.loaded():
+        try:
+            extra = ext.context(c) if ext.context else None
+        except Exception:  # an extension never breaks the conversation
+            log.exception("context of extension %s", ext.name)
+            extra = None
+        if extra:
+            parts.append(extra)
     if replied:
         parts.append(f"The user is replying to this message you sent him (topic_id={replied.get('topic_id')}, "
                      f"draft_id={replied.get('draft_id')}, todo_id={replied.get('todo_id')}):\n{replied['text']}")
