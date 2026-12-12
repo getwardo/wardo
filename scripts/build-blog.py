@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Blog of getwardo.com: turns blog/*.md into static pages under site/blog/, plus the blog index, site/sitemap.xml
-and the Sitemap line of site/robots.txt. No dependency (a small Markdown subset), no script in the pages (the site's
-CSP only allows Cloudflare Web Analytics).
+and the Sitemap line of site/robots.txt. No dependency (a small Markdown subset), no inline script in the pages (the site's
+CSP only allows the site's own scripts and
+Cloudflare Web Analytics; /blog/copy.js adds the Copy buttons on code blocks).
 
 A post is a Markdown file blog/<slug>.md that starts with a front matter block:
 
@@ -29,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC, SITE = ROOT / "blog", ROOT / "site"
 BASE = "https://getwardo.com"
-CSS = "/style.css?v=10"
+CSS = "/style.css?v=11"
 
 
 # --- markdown ----------------------------------------------------------------------------------------------------
@@ -67,7 +68,8 @@ def markdown(src: str) -> tuple[str, list[tuple[str, str]]]:
             j = i + 1
             while j < len(lines) and not lines[j].startswith("```"):
                 j += 1
-            out.append(f"<pre><code>{html.escape(chr(10).join(lines[i + 1:j]))}</code></pre>")
+            out.append('<div class="code"><button class="copy" type="button" hidden>Copy</button>'
+                       f"<pre><code>{html.escape(chr(10).join(lines[i + 1:j]))}</code></pre></div>")
             i = j + 1
             continue
         m = re.match(r"^(#{2,3})\s+(.*)", line)
@@ -163,6 +165,7 @@ def page(*, title: str, description: str, path: str, body: str, og_type: str = "
 <link rel="preload" href="/fonts/funnel-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/funnel-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{CSS}">
+<script src="/blog/copy.js" defer></script>
 {extra_head}</head>
 <body>
 {SPRITE}
@@ -241,6 +244,10 @@ def build() -> list[dict]:
               "publisher": {"@type": "Organization", "name": "Wardo", "url": BASE}}
         head = ('<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
                 + "</script>\n")
+        cover_html = ""
+        if meta.get("image"):
+            cover_html = (f'<img class="post-cover" src="{html.escape(image)}" alt="{html.escape(meta["title"])}" '
+                          'width="1600" height="840">')
         toc_html = ""
         if len(toc) >= 3:
             toc_html = ('<nav class="post-toc" aria-label="Contents"><p>Contents</p><ol>'
@@ -250,6 +257,7 @@ def build() -> list[dict]:
     <p class="post-meta"><a href="/blog/">Blog</a> · <time datetime="{meta['date']}">{nice(meta['date'])}</time></p>
     <h1>{html.escape(meta['title'])}</h1>
     <p class="post-lead">{html.escape(meta['description'])}</p>
+    {cover_html}
     {toc_html}
     <div class="prose">
 {body}

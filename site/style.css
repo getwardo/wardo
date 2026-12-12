@@ -500,6 +500,12 @@ code { font: .86em var(--mono); background: var(--surface-2); border-radius: 6px
 .prose blockquote { margin-left: 0; padding: 4px 0 4px 20px; border-left: 3px solid var(--teal); color: var(--text); }
 .prose pre { margin-left: 0; margin-right: 0; padding: 18px 20px; overflow-x: auto; background: var(--surface-2); border-radius: 14px; font: 14.5px/1.6 var(--mono); white-space: pre-wrap; }
 .prose pre code { background: none; padding: 0; font: inherit; }
+.prose .code { position: relative; }
+.prose .copy { position: absolute; top: 10px; right: 10px; height: 34px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: var(--indigo); color: #fff; font: 600 14px var(--sans); cursor: pointer; }
+.prose .copy:hover { background: var(--indigo-deep); }
+.prose .code pre { padding-top: 52px; }
+.post-cover { width: 100%; height: auto; margin-top: 36px; border-radius: 22px; box-shadow: var(--lift); }
 .prose img { border-radius: 14px; }
 .prose .table { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
 .prose table { width: 100%; border-collapse: collapse; font-size: 15.5px; line-height: 1.45; }

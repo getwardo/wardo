@@ -19,7 +19,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/funnel-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/funnel-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css?v=10">
+<link rel="stylesheet" href="/style.css?v=11">
+<script src="/blog/copy.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "How to Find Forgotten Subscriptions With AI (Step-by-Step)", "description": "Find forgotten subscriptions, silent price increases and double charges in your bank statements with one AI prompt. The exact prompt, what to check, and how to keep it from coming back.", "datePublished": "2026-12-12", "dateModified": "2026-12-12", "image": "https://getwardo.com/blog/img/find-forgotten-subscriptions-ai.png", "mainEntityOfPage": "https://getwardo.com/blog/find-forgotten-subscriptions-ai/", "author": {"@type": "Person", "name": "Kyllian Vinkler", "url": "https://x.com/kyllianvi"}, "publisher": {"@type": "Organization", "name": "Wardo", "url": "https://getwardo.com"}}</script>
 </head>
 <body>
@@ -53,6 +54,7 @@
     <p class="post-meta"><a href="/blog/">Blog</a> · <time datetime="2026-12-12">December 12, 2026</time></p>
     <h1>How to Find Forgotten Subscriptions With AI (Step-by-Step)</h1>
     <p class="post-lead">Find forgotten subscriptions, silent price increases and double charges in your bank statements with one AI prompt. The exact prompt, what to check, and how to keep it from coming back.</p>
+    <img class="post-cover" src="/blog/img/find-forgotten-subscriptions-ai.png" alt="How to Find Forgotten Subscriptions With AI (Step-by-Step)" width="1600" height="840">
     <nav class="post-toc" aria-label="Contents"><p>Contents</p><ol><li><a href="#why-forgotten-subscriptions-are-so-easy-to-miss">Why forgotten subscriptions are so easy to miss</a></li><li><a href="#step-1-export-12-months-of-bank-statements">Step 1: Export 12 months of bank statements</a></li><li><a href="#step-2-use-this-prompt">Step 2: Use this prompt</a></li><li><a href="#step-3-the-money-leaks-to-look-for">Step 3: The money leaks to look for</a></li><li><a href="#step-4-check-before-you-cancel">Step 4: Check before you cancel</a></li><li><a href="#is-it-safe-to-upload-bank-statements-to-an-ai">Is it safe to upload bank statements to an AI?</a></li><li><a href="#the-problem-money-leaks-come-back">The problem: money leaks come back</a></li><li><a href="#faq">FAQ</a></li></ol></nav>
     <div class="prose">
 <p>The fastest way to find forgotten subscriptions is to export 12 months of bank statements as a CSV and ask an AI model to audit them with a precise prompt. In one real audit with GPT-6.3 Astra, that took about two minutes and surfaced around <strong>€795 per year</strong> of charges nobody wanted to pay for: a gym that kept billing after a switch, two music apps, insurance on a phone that was long gone, and an order charged twice.</p>
@@ -66,7 +68,7 @@
 <p>Before uploading, remove what the model doesn't need: IBAN, account numbers and your address. Merchant names, dates and amounts are enough.</p>
 <h2 id="step-2-use-this-prompt">Step 2: Use this prompt</h2>
 <p>Open a new chat with a capable model (GPT-6.3 Astra in our case, but any recent model handles a CSV well), attach the file and paste this:</p>
-<pre><code>You are a meticulous personal finance auditor. Attached are my bank statements (CSV).
+<div class="code"><button class="copy" type="button" hidden>Copy</button><pre><code>You are a meticulous personal finance auditor. Attached are my bank statements (CSV).
 
 Find every place where I&#x27;m losing money without noticing. Look for:
 1. subscriptions still running (monthly or yearly), with the date of the last charge
@@ -78,7 +80,7 @@ Find every place where I&#x27;m losing money without noticing. Look for:
 
 For each finding: merchant, what it is, amount per month and per year, dates, and why you think it&#x27;s a leak.
 Don&#x27;t guess: if you&#x27;re not sure, say so. Don&#x27;t flag normal spending as a leak.
-End with a table sorted by yearly cost, and the total.</code></pre>
+End with a table sorted by yearly cost, and the total.</code></pre></div>
 <p>The last two lines matter more than they look. Without "don't guess", models are confident about merchants they have never heard of. Without "don't flag normal spending", your rent and groceries end up in the list.</p>
 <h2 id="step-3-the-money-leaks-to-look-for">Step 3: The money leaks to look for</h2>
 <p>Here is what the audit found, and what each type of leak looks like in a statement:</p>
