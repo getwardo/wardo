@@ -52,7 +52,9 @@
 ## 👀 See it in action
 
 <p align="center">
-  <img alt="A Wardo conversation on Telegram: morning review, a question about an old email, a reminder" src=".github/assets/conversation.svg" width="640">
+  <img alt="The 08:00 review on Telegram: yesterday's spending, today's agenda and deadlines, then an order with no shipping notice and a late refund, each with Draft, 3 d and Received buttons" src=".github/assets/shot-morning.webp" width="300">
+  &nbsp;
+  <img alt="A question about a plumber's quote from an October email, answered with its source, then a reminder set and delivered on Thursday" src=".github/assets/shot-ask.webp" width="300">
 </p>
 
 ## ✨ Features
