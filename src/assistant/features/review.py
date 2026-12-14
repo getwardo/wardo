@@ -17,6 +17,13 @@ log = logging.getLogger(__name__)
 
 
 # --- morning review ---------------------------------------------------------------------
+def action_label(action: str) -> str:
+    """Suggested action of the review (llm.schemas.TopicReview.action), as words for the user."""
+    labels = {"follow_up": t("send a reminder"), "reply": t("reply to them"), "pay": t("pay it"),
+              "wait": t("wait a little longer"), "close": t("close it"), "other": t("take a look")}
+    return labels.get(action, action)
+
+
 LOCK = 73030  # advisory lock: the scheduled review and a /review typed at the same moment never both run
 
 
@@ -81,7 +88,7 @@ def _morning_review(manual: bool) -> None:
         done = t("📦 Received") if tp["kind"] in ("order", "return_refund") else t("✅ Closed")
         buttons += [(t("💤 3 d"), f"s:{tp['id']}"), (done, f"c:{tp['id']}")]
         notify(Message(f"{KIND_ICON.get(tp['kind'], '📌')} {tp['title']}\n{r.reason}\n\n"
-                       + t("Suggestion: {action}\n(reply to this message to tell me what to do)", action=r.action),
+                       + t("Suggestion: {action}\n(reply to this message to tell me what to do)", action=action_label(r.action)),
                        kb(buttons), topic_id=tp["id"]))
         with db.tx() as c:
             db.topics.set_review_reason(c, tp["id"], r.reason)

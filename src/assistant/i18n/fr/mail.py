@@ -14,6 +14,12 @@ MESSAGES = {
     "💤 3 d": "💤 3 j",
     "Suggestion: {action}\n(reply to this message to tell me what to do)":
         "Suggestion : {action}\n(réponds à ce message pour me dire quoi faire)",
+    "send a reminder": "relancer",
+    "reply to them": "leur répondre",
+    "pay it": "le payer",
+    "wait a little longer": "attendre encore un peu",
+    "close it": "le clore",
+    "take a look": "y jeter un œil",
     "January": "janvier",
     "February": "février",
     "March": "mars",
